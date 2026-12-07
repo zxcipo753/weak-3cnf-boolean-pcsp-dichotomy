@@ -1,0 +1,10 @@
+.lake/
+__pycache__/
+*.py[cod]
+.DS_Store
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.xdv

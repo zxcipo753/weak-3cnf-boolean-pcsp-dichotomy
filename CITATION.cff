@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "Please cite this manuscript when using its results."
+title: "A dichotomy for Boolean promise constraints with weak 3-CNF relations"
+type: software
+version: "1.0.0"
+date-released: 2026-12-08
+repository-code: "https://github.com/zxcipo753/weak-3cnf-boolean-pcsp-dichotomy"
+abstract: >-
+  Finite Boolean promise templates whose weak relations are 3-CNFs on their own coordinates admit a decision dichotomy. A constant homomorphism or one of seven common operations in an admissible output orientation gives a polynomial-time algorithm. Otherwise the problem is NP-hard, and every polymorphism has certificates forcing each output on at most six coordinates, with at most eleven coordinates in their union. For folded polymorphisms the bound of two per output is sharp. On unordered instances the positive cases separate into Datalog, fixed-point logic with counting outside Datalog, and binary rank logic outside fixed-point logic with counting.
+authors: &authors
+  - family-names: Peng
+    given-names: Qian
+    email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+  - family-names: Wu
+    given-names: Peiwei
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+contact:
+  - family-names: Peng
+    given-names: Qian
+    email: qianpeng@student.unimelb.edu.au
+preferred-citation:
+  type: unpublished
+  title: "A dichotomy for Boolean promise constraints with weak 3-CNF relations"
+  authors: *authors
+  year: 2026
+  version: "1.0.0"
+  url: "https://github.com/zxcipo753/weak-3cnf-boolean-pcsp-dichotomy"
+keywords:
+  - promise constraint satisfaction
+  - Boolean polymorphisms
+  - weak 3-CNF
+  - output certificates
+  - descriptive complexity

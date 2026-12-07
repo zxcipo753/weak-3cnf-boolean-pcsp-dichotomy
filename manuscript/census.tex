@@ -1,0 +1,34 @@
+\section{Base languages, refinements and two orientations}\label{sec:census}
+
+The four witnesses in Lemma~\ref{lem:cover} define a \emph{base language} consisting of these four clause pairs and both pins to impose idempotence. Every instance of the four failures refines at least one base language, in the sense that its idempotent minion is contained in that of the base. The 1,024 witness choices give fourteen base minions. Indeed, each base atom has at most three strong rows, so any distinguishing operation has a distinguishing ternary minor. Thus equality of the ternary spectra decides equality of the entire base minions. An additional clause with four strong rows can impose a further restriction. The general certificate proof is needed to handle these refinements.
+
+\begin{table}[htbp]\centering
+\begin{tabular}{crrrcl}\toprule
+Class & Choices & Dual & Ternary tables & Non-unate member & Further tests\\\midrule
+0 &624&0&3&no&none\\
+1 &192&1&6&no&$T_5$\\
+2 &20&9&9&no&$L$\\
+3 &16&8&15&yes&$L$\\
+4 &16&10&18&yes&$L,T_5$\\
+5 &20&12&6&no&none\\
+6 &16&11&12&no&none\\
+7 &16&13&15&no&$T_5$\\
+8 &16&3&15&yes&$H$\\
+9 &20&2&9&no&$H$\\
+10&16&4&18&yes&$H,T_5$\\
+11&16&6&12&no&none\\
+12&20&5&6&no&none\\
+13&16&7&15&no&$T_5$\\\bottomrule
+\end{tabular}
+\caption{Pinned base minions, numbered by first occurrence in lexicographic product order in Lemma~\ref{lem:cover}. Further tests are common to all four atoms.}\label{tab:classes}
+\end{table}
+
+Table~\ref{tab:classes} counts 328 positive choices and 696 hard choices \emph{among the base languages}. For example, one might hope to detect hardness from the omission of the four classical operations and alternating threshold. In class 2 the $1/3$ threshold of arity $3m+1$ has minimum one-certificate size $m+1$ and minimum zero-certificate size $2m+1$. Its base language omits $T_5$. To check the non-unate column, retain an input whose direction reverses and group the other inputs by their two bits in the two contexts of reversal. This compresses any failure of unateness to at most five inputs. Enumerating the two contexts and solving the finite truth-table constraints gives the indicated four classes. Each of these already has a successful thirds test.
+
+Dropping the pins on the same four atoms gives 792 positive choices and 232 hard choices. Of the 696 pinned hard choices, 400 then admit Datalog, 64 admit FPC outside Datalog, and 232 remain hard. Of the 328 pinned positive choices, all initially in FPC outside Datalog, 112 then admit Datalog. Section~\ref{sec:logic} proves the logical distinctions.
+
+\paragraph{One switch of diagonal changes the answer.}
+Take $(6,0),(22,7),(22,0),(7,3)$. In the identity orientation the four atoms witness respectively the failures of meet, join, majority and parity. Checking the remaining three operations gives no success. With pins this is hard. Without pins, constants fail because some weak atoms exclude $000$ and others exclude $111$. Every atom also admits the complement diagonal. Its four forbidden tuples have integers $7,0,7,4$ after relabeling. Against these four and the same strong rows, exactly $L$ and $T_5$ pass. Thus this single global change gives a polynomial-time algorithm. For a hard example with both diagonals take crisp ternary $\NAE=D^3\setminus\{000,111\}$. Projections and their output complements realize both diagonals in every arity. In the identity orientation the only idempotent ternary polymorphisms are projections, as can be checked on the six strong rows. Moreover $T_5$ fails already on the singleton rows $001,010$ and the row $011$, with a cancelling pair. The complemented weak relation is $\NAE$ again, so neither orientation passes.
+
+\paragraph{A single ternary symbol.}
+All $256^2$ labeled strong/weak mask pairs may be tested by coordinatewise evaluation. The identity inclusions number $3^8=6{,}561$. With no pins they give 51 hard and 6,510 positive pairs. With both pins they give 192 hard and 6,369 positive pairs. Allowing any homomorphism and no pins gives 50,267 valid pairs in total, 89 hard and 50,178 positive. These are counts of labeled templates. Quotienting by coordinate or domain symmetries would change them.

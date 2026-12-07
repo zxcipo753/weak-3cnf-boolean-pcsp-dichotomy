@@ -1,0 +1,68 @@
+\section{From failed tests to five unsigned obstructions}\label{sec:residual}
+
+Fix an admissible diagonal and work in its idempotent orientation. Identify an input with its support in $N=[n]$, and call $S$ winning or losing according as $f(S)$ is one or zero. We will use the minion $K$ of idempotent operations satisfying two laws:
+\begin{align}
+ &X,Y\text{ disjoint and losing}\ \Longrightarrow\ X\cup Y\text{ loses},\label{eq:loss}\\
+ &\text{in every tripartition of }N\text{ at least one part loses}.\label{eq:partition}
+\end{align}
+Throughout, partitions may have empty parts. The two laws are preservation of the atoms $(41,1)$ and $(22,7)$, where $(r,b)$ denotes rows of mask $r$ against the clause forbidding the integer $b$. In the first atom the three possible rows $000,011,101$ give columns $X,Y,X\cup Y$ for disjoint $X,Y$. In the second, $001,010,100$ give an arbitrary tripartition.
+
+\begin{lemma}\label{lem:cover}
+If $A_3,O_3,M_3,P_3,L,H$ all fail, then either all the idempotent polymorphisms belong to $K$, or their duals all belong to $K$.
+\end{lemma}
+\begin{proof}
+For each of the first four failures choose a witnessing clause and an inclusion-minimal set of rows. At most three rows are needed because the operations are ternary. Sort the pair $(r,b)$ lexicographically over the six permutations of relation positions. The resulting lists are given below. To generate a list, take each set of at most three rows and evaluate the operation on every triple with repetition. Retain the outputs absent from the input set and from the outputs of all proper subsets. This also verifies minimality.
+
+\begin{center}\small
+\begin{tabular}{cl}\toprule
+Test & Minimal witnesses $(r,b)$\\\midrule
+$A_3$ & $(6,0),(24,0),(40,1),(104,0)$\\
+$O_3$ & $(6,3),(22,7),(24,7),(40,7)$\\
+$M_3$ & $(22,0),(41,1),(104,7),(134,3)$\\
+$P_3$ & $(7,3),(11,2),(14,0),(22,7),(25,7),(26,6),(41,6),(42,7),$\\
+      & $(44,4),(104,0),(131,6),(134,4),(137,4),(138,5),(152,0),(168,1)$\\\bottomrule
+\end{tabular}
+\end{center}
+
+For each of the $4\cdot4\cdot4\cdot16$ choices, intersect the allowed ternary tables of the four atoms. Remove the input permutations of $L,H$, all absent in the template. The following finite inclusion holds for every resulting set $V$:
+\[
+                 V\subseteq K^{(3)}
+           \qquad\text{or}\qquad
+                 \{g^d:g\in V\}\subseteq K^{(3)}.
+\]
+For reproducibility, encode $g$ by its output bit at address $x_1+2x_2+4x_3$. Test each of the 64 endpoint-fixed tables against every ordered triple of strong rows in an atom. Remove the six hexadecimal tables
+$\mathtt{EA,EC,F8,A8,C8,E0}$. The two defining atoms of $K$ in the same encoding give
+\[
+ K^{(3)}=\{\mathtt{8E,AA,AE,B2,BA,CC,CE,D4,DC,EE,F0,F2,F4,FA,FC}\}.
+\]
+Containment and dual containment now use only two intersections of bit sets. The supplement evaluates these inclusions in the kernel.
+
+If a higher-arity operation violates a defining atom of $K$, group equal rows of its witnessing matrix. Since that atom has only three rows, the resulting ternary minor still violates it. Apply the same reasoning to the duals in the second case. Thus the choice of side holds for the entire orientation, including all refinements of the four witness atoms.
+\end{proof}
+
+After simultaneous duality if needed we may work inside $K$. Complementary sets cannot both lose by~\eqref{eq:loss}, since $N$ wins. Equivalently $f^d\le f$ pointwise. Disjoint winning sets have losing complementary remainder by~\eqref{eq:partition}, so their union wins. Set
+\[
+                 I=\{i:f(\{i\})=1\},\qquad J=N\setminus I .
+\]
+Adding a singleton of $I$ preserves a win and adding one of $J$ preserves a loss. Thus $f$ is increasing on $I$ and decreasing on $J$ (unate). Every nonempty subset of $I$ wins. Also $I\ne\varnothing$, since disjoint unions of losing singletons cannot give $N$. For $Q\subseteq I$ with $|Q|\ge2$, splitting $Q$ into two winning parts forces $Q^c$ to lose. Specifying zero on all of $I$ forces zero, since every subset of $J$ loses. Specifying one on $I$ forces one, since even $N$ wins.
+
+\paragraph{The sign of a clause.}
+Choose a clause where $T_5$ fails. Write $U=R\xor b$ for its normalized strong rows, and $u_j$ for column $j$ of a matrix of rows in $U$. The exact signed test is
+\begin{equation}\label{eq:signed}
+ \bigvee_{j:b_j=0} f(u_j)\ \lor\!
+ \bigvee_{j:b_j=1} f^d(u_j)=1 .
+\end{equation}
+For example $b=101$ gives $f^d(u_1)\lor f(u_2)\lor f^d(u_3)$. Each complemented column is complemented again at its output literal. This local XOR is separate from weak-domain relabeling by $h^{-1}$ and simultaneous duality. Because $f^d\le f$ in $K$, replacing each dual occurrence by $f$ keeps the disjunction true. Alternating threshold itself is folded, even after simultaneous duality. Lemma~\ref{lem:planes} now gives one of the five masks, contained in $U$ up to coordinate permutation, that \emph{every} such $f$ preserves against positive OR.
+
+\paragraph{The two-block comparison.}
+A table for blocks of sizes $(k,k+1)$ depends only on their two Hamming weights $a,b$. Index its cells by $a+(k+1)b$. Idempotence fixes the first and last of the $(k+1)(k+2)$ cells. For an atom, enumerate two multisets of strong rows of the respective block sizes. Each of the three pairs of column sums specifies a table cell. Exclude exactly the assignments giving the forbidden triple on those cells. Intersect these restrictions for the two defining atoms of $K$, then add one mask at a time.
+\begin{table}[htbp]\centering
+\begin{tabular}{crrrrrr}\toprule
+Blocks & $K$ & $+14$ & $+134$ & $+152$ & $+106$ & $+232$\\\midrule
+$(1,2)$ & 3 & 2 & 2 & 2 & 3 & 3\\
+$(2,3)$ & 4 & 1 & 1 & 1 & 2 & 3\\
+$(3,4)$ & 3 & 0 & 0 & 0 & 0 & 0\\\bottomrule
+\end{tabular}
+\caption{Idempotent block tables before and after imposing each unsigned obstruction.}\label{tab:blocks}
+\end{table}
+At $(3,4)$ the $2^{18}$ possible endpoint-fixed tables reduce in $K$ to $\mathtt{88CEE},\mathtt{8CCEE},\mathtt{F7310}$. Each mask excludes all three. The calculation is reproduced by \name{block_tables.py}. Both global changes of labels preserve block symmetry and unateness. This proves the exclusion for the whole original minion, including when both diagonals occur. Conversely a positive template has these blocks by Section~\ref{sec:positive}, or by a constant operation. This proves the comparison with BGKR. The next section gives a published-source hardness proof and bounds on the assignments that actually force zero and one.
