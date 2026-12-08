@@ -1,3 +1,4 @@
+\Needspace{12\baselineskip}
 \section{From failed tests to five unsigned obstructions}\label{sec:residual}
 
 Fix an admissible diagonal and work in its idempotent orientation. Identify an input with its support in $N=[n]$, and call $S$ winning or losing according as $f(S)$ is one or zero. To pass from finite test failures to operations of arbitrary arity, we will show that a single choice of duality puts the whole orientation in $K$. Define $K$ to be the minion of \emph{idempotent} operations satisfying the following two laws on supports.
@@ -11,7 +12,7 @@ Throughout, partitions may have empty parts. The two laws are preservation of th
 If $A_3,O_3,M_3,P_3,L,H$ all fail, then either all the idempotent polymorphisms belong to $K$, or their duals all belong to $K$.
 \end{lemma}
 \begin{proof}
-For each of the first four failures choose a witnessing clause and an inclusion-minimal set of rows. At most three rows are needed because the operations are ternary. Sort the pair $(r,b)$ lexicographically over the six permutations of relation positions. The resulting lists are given below. To generate a list, take each set of at most three rows and evaluate the operation on every triple with repetition. Retain the outputs absent from the input set and from the outputs of all proper subsets. This also verifies minimality. We seek one choice of $K$ or its dual for the entire orientation. Each defining atom has only three strong rows, so grouping equal rows compresses any higher-arity violation to a ternary minor (unused inputs may be added). Relation masks address $abc$ by $4a+2b+c$, most significant bit first: $14=(00001110)_2$ selects $001,010,011$. Operation tables use the opposite order, with address $x_1+2x_2+4x_3$.
+For each of the first four failures choose a witnessing clause and an inclusion-minimal set of rows. At most three rows are needed because the operations are ternary. Sort the pair $(r,b)$ lexicographically over the six permutations of relation positions. The resulting lists are given below. To generate a list, take each set of at most three rows and evaluate the operation on every triple with repetition. Retain the outputs absent from the input set and from the outputs of all proper subsets. This also verifies minimality. We seek one choice of $K$ or its dual for the entire orientation. Each defining atom has only three strong rows, so grouping equal rows compresses any higher-arity violation to a ternary minor (unused inputs may be added). Relation masks address $abc$ by $4a+2b+c$, most significant bit first. For example, $14=(00001110)_2$ selects $001,010,011$. Operation tables use the opposite order, with address $x_1+2x_2+4x_3$.
 
 \begin{center}\small
 \begin{tabular}{cl}\toprule
@@ -24,7 +25,7 @@ $P_3$ & $(7,3),(11,2),(14,0),(22,7),(25,7),(26,6),(41,6),(42,7),$\\
 \end{tabular}
 \end{center}
 
-For each of the $4\cdot4\cdot4\cdot16$ choices, intersect the allowed ternary tables of the four atoms. Remove the input permutations of $L,H$, all absent in the template. The following finite inclusion holds for every resulting set $V$:
+For each of the $4\cdot4\cdot4\cdot16$ choices, intersect the allowed ternary tables of the four atoms. Remove the input permutations of $L,H$, all absent in the template. The resulting set $V$ always satisfies
 \[
                  V\subseteq K^{(3)}
            \qquad\text{or}\qquad

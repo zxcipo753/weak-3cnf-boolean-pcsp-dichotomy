@@ -25,11 +25,11 @@
 \title{A dichotomy for Boolean promise constraints\\ with weak 3-CNF relations}
 \author{\href{https://orcid.org/0009-0009-2486-2485}{Qian Peng}\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}\qquad
 \href{https://orcid.org/0009-0008-3096-1669}{Peiwei Wu}}
-\date{December 8, 2026}
+\date{9 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-We classify finite Boolean promise constraint languages in which each weak relation is a conjunction of clauses of width at most three on its own coordinates. The strong relations are arbitrary. After checking for constant homomorphisms, seven operations tested in each admissible output orientation distinguish polynomial-time solvability from NP-hardness. In the negative branch, every polymorphism admits assignments forcing zero and one on a common set of at most five coordinates. An eight-input example attains five both for a single output and for the common support. For folded operations the optimal bound is two. On unordered instances the positive cases separate into Datalog, fixed-point logic with counting outside Datalog, and rank logic over the binary field outside fixed-point logic with counting.
+We classify finite Boolean promise constraint languages in which each weak relation is a conjunction of clauses of width at most three on its own coordinates. The strong relations are arbitrary. After checking for constant homomorphisms, seven operations tested in each admissible output orientation distinguish polynomial-time solvability from NP-hardness. In the negative branch, every polymorphism admits assignments forcing zero and one on a common set of at most five coordinates. An eight-input example attains five both for a single output and for the common support. For folded operations the optimal bound is two. On unordered instances, Datalog and sublinear-width consistency solve exactly the templates admitting both ternary and quaternary weak near-unanimity polymorphisms. The remaining positive cases either admit a definition in fixed-point logic with counting (FPC) or lie in rank logic over the binary field outside FPC.
 \end{abstract}
 
 \section{Introduction}
@@ -74,7 +74,7 @@ Daoud proves the general two-sided fixing-assignment criterion in the unfolded s
 For a Boolean template all of whose polymorphisms are unate, Brakensiek, Guruswami, Kozik and Ren (BGKR)~\cite[Theorem 2.6]{bgkr} give a dichotomy according to the existence of two-block polymorphisms of sizes $(t,t+1)$ for every $t$. Our reduction proves unateness in the residual cases and excludes $(3,4)$ blocks there (Table~\ref{tab:blocks}), so their theorem also gives the decision split. Their Proposition~2.7 certifies input directions. Our direct hardness proof uses published complexity theorems and gives certificates forcing both outputs, a sharp common support of five for the marking argument, and the logical classification in Section~\ref{sec:logic}.
 
 \paragraph{Plan of proof.}
-Projection onto the coordinates of each weak clause preserves the entire polymorphism minion. On the three-cube a successful common test extends to unbounded block symmetry. After the first six tests fail, disjoint unions and tripartitions control every operation, up to simultaneous duality. Failure of the seventh test then gives an explicit obstruction to large certificates. We prove the hardness implication before counting the finite base languages. The final classification identifies which positive templates require counting or binary rank.
+Projection onto the coordinates of each weak clause preserves the entire polymorphism minion. On the three-cube a successful common test extends to unbounded block symmetry. After the first six tests fail, disjoint unions and tripartitions control every operation, up to simultaneous duality. Failure of the seventh test then gives an explicit obstruction to large certificates. We prove the hardness implication before counting the finite base languages. Section~\ref{sec:logic} compares three levels of expressibility on unordered instances, namely Datalog, fixed-point logic with counting (FPC) and rank logic over $\F$. For each positive template we identify the first level that suffices. Corollary~\ref{cor:wnu} characterizes the Datalog cases by weak near-unanimity operations of arities three and four.
 \input{positive}
 \input{residual}
 \input{certificates}

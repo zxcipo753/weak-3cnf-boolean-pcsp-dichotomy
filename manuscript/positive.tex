@@ -25,17 +25,21 @@ Preservation by $L$ on the projected signature is equivalent to preservation by 
 \begin{proof}
 For a threshold $\theta$, a tie-free matrix producing a forbidden tuple $b$ has a column-average vector in the convex hull of its strong rows, strictly above $\theta$ in the one positions of $b$ and strictly below it elsewhere. Conversely any point satisfying these strict inequalities can be approximated by frequencies of rows with common denominator arbitrarily large and coprime to three.
 
-At most three distinct rows suffice. If the hull has dimension at most two, use a simplex containing the point. In dimension three move toward increasing violation margins (direction $+1$ on the one positions and $-1$ on the zero positions) until reaching a boundary face. The inequalities remain strict, and this face has dimension at most two. Pass to the minimal simplex face containing the point. Its positive barycentric weights have a relatively open neighborhood in which all violation inequalities remain strict. Perturb within this neighborhood to avoid the finitely many proper hyperplanes on which a subset of the weights sums to $1/3$. With three weights summing to one at least one and at most two exceed $1/3$. Two large weights give binary OR. With one large weight, the small weights either suffice together, giving $L$, or their sum is too small, giving a projection. The same list covers smaller simplices. Binary OR and projections are minors of $L$. Conversely $L$ is obtained by repeating the first input of the four-input threshold, with weights $(2,1,1)/4$. Complementation of the tie-free comparisons gives $H$.
+We first reduce a violation at $\theta=1/3$ to at most three strong rows. In dimension three, move in the direction $2b-(1,1,1)$ until reaching the boundary. The inequalities remain strict. Let $F$ be a proper face containing the endpoint. In lower dimension take $F$ to be the whole hull and keep the original point.
+
+Choose an inclusion-minimal set of vertices of $F$ whose convex hull contains the point. All coefficients in the resulting convex combination are positive. An affine dependence would let us vary the coefficients while keeping their sum and the point fixed until one coefficient vanished. Thus the chosen vertices are affinely independent. Since $\dim F\le2$, at most three are needed. A small perturbation of the coefficients within the simplex preserves the strict inequalities and avoids the finitely many hyperplanes on which a subset of the coefficients sums to $1/3$.
+
+With three coefficients, either one or two exceed $1/3$. Two large coefficients give binary OR. With one large coefficient, the two smaller ones together either exceed $1/3$, giving $L$, or fall below it, giving a projection. One or two vertices give only a projection or binary OR. Both are minors of $L$, so a violation would contradict preservation by $L$. Conversely, repeating the first input in the four-input threshold gives $L$ with weights $(2,1,1)/4$. Complementing the tie-free comparisons gives the dual statement for $H$.
 \end{proof}
 
 \subsection{Alternating thresholds and positive planes}
 Write $T_{2k+1}=[\sum_{i=1}^{k+1}x_i>\sum_{i=k+2}^{2k+1}x_i]$. Its coefficients are integers summing to one, so $T$ commutes with complementation. For the analysis of one forbidden tuple $b$ we may therefore replace each strong row $r$ by $r\xor b$. Write $U$ for the resulting subset of $D^3\setminus\{000\}$. Encode a tuple $abc$ by $4a+2b+c$ and a relation by the mask having bit $i$ set exactly when it contains tuple $i$.
 
 \begin{lemma}\label{lem:planes}
-For nonempty $U$, the following conditions are equivalent: $T_5$ preserves $U$ against $\OR_3$; every $T_{2k+1}$ does so; and some $w\in\{0,1\}^3$, $c>0$ satisfy $w\cdot u=c$ for every $u\in U$. Failure is equivalent to containing a coordinate permutation of a row set in Table~\ref{tab:masks}.
+For nonempty $U$, the operation $T_5$ preserves $U$ against $\OR_3$ if and only if every $T_{2k+1}$ does so. These conditions are also equivalent to the existence of $w\in\{0,1\}^3$ and $c>0$ with $w\cdot u=c$ for every $u\in U$. Preservation fails precisely when $U$ contains a coordinate permutation of a row set in Table~\ref{tab:masks}.
 \end{lemma}
 
-\begin{table}[htbp]\centering
+\begin{table}[H]\centering
 \begin{tabular}{rlll}\toprule
 Mask & Strong rows & Add & Subtract\\\midrule
 14 & 001, 010, 011 & 001, 010 & 011\\
@@ -48,7 +52,7 @@ Mask & Strong rows & Add & Subtract\\\midrule
 \end{table}
 
 \begin{proof}
-In the first three rows of the table add a cancelling pair to obtain five summands. Conversely enumerate the $2^7$ subsets of the nonzero cube. For each nonempty subset test whether it is contained in one of the following masks:
+In the first three rows of the table add a cancelling pair to obtain five summands. Conversely enumerate the $2^7$ subsets of the nonzero cube. For each nonempty subset, test containment in one of the eight masks below.
 \[
   \begin{array}{cl}
 22,104 & \text{sum of all coordinates equals one or two},\\
@@ -67,4 +71,4 @@ With AHM's one-based indexing and $s=\sum_{i\ {\rm odd}}x_i-\sum_{i\ {\rm even}}
 This complements the idempotent $[s>0]$ used in the tractability discussion and examples. For Lemma~4.5, under the printed formula the singleton $\{111\}$, which lies on a positive plane, maps on repeated copies to $000$. Under the idempotent convention take $\{001,010,011\}$. The normal $(1,0,0)$ gives common value zero, while $001+010-011=000$ witnesses failure. Daoud~\cite[Lemma~2.42, pp.~21--22, footnote~1]{daoud} identified this zero-level defect and records consulting AHM. His corrected criterion in arbitrary arity characterizes preservation against OR by the full alternating-threshold family via a nonnegative integer normal with positive common value. At width three, Lemma~\ref{lem:planes} shows that $T_5$ alone tests the family, a binary normal suffices, and failure has five minimal obstruction types up to permutation.
 \end{remark}
 
-For the seven positive tests we now have symmetric operations in unbounded arities or alternating operations with two symmetric blocks of unbounded minimum size. Postcompose by $h$ to return them to the original template. The BLP+AIP characterization is Theorem~5.1 of the 2020 \emph{SIAM Journal on Computing} paper~\cite{bgwz}. In arXiv:1907.04383v3 the sufficient algorithmic direction is Theorem~3 and the equivalence is Theorem~4. For any $k\ge1$, an alternating operation already has blocks $(k,k+1)$. For a symmetric family, use it on one block and ignore the other: one of $k,k+1$ is odd, and one is coprime to three.
+For the seven positive tests we now have symmetric operations in unbounded arities or alternating operations with two symmetric blocks of unbounded minimum size. Postcompose by $h$ to return them to the original template. The BLP+AIP characterization is Theorem~5.1 of the 2020 \emph{SIAM Journal on Computing} paper~\cite{bgwz}. In arXiv:1907.04383v3 the sufficient algorithmic direction is Theorem~3 and the equivalence is Theorem~4. For any $k\ge1$, an alternating operation already has blocks $(k,k+1)$. For a symmetric family, use the operation on one block and ignore the other. One of $k,k+1$ is odd, and at least one is coprime to three.\par

@@ -2,11 +2,12 @@ cff-version: 1.2.0
 message: "Please cite this manuscript when using its results."
 title: "A dichotomy for Boolean promise constraints with weak 3-CNF relations"
 type: software
-version: "1.1.0"
-date-released: 2026-12-08
+version: "1.1.1"
+date-released: 2026-12-09
+doi: "10.5281/zenodo.24988833"
 repository-code: "https://github.com/zxcipo753/weak-3cnf-boolean-pcsp-dichotomy"
 abstract: >-
-  For fixed Boolean promise templates whose weak relations are 3-CNFs on their own coordinates, tractability is determined by a constant homomorphism or seven common-operation tests. Equivalently, the positive branch admits a polymorphism symmetric in two blocks of sizes (3,4). In the NP-hard branch each polymorphism has certificates for both outputs on a common support of at most five coordinates, yielding an injective choice with five marks. An eight-input weighted threshold has minimum certificate sizes five for zero and four for one, and requires five coordinates for a common support. The folded bound of two is also optimal. On unordered instances the positive cases separate into Datalog, FPC outside even o(n)-width consistency, and FPR({2}) outside FPC.
+  We classify finite Boolean promise constraint languages in which each weak relation is a conjunction of clauses of width at most three on its own coordinates. The strong relations are arbitrary. After checking for constant homomorphisms, seven operations tested in each admissible output orientation distinguish polynomial-time solvability from NP-hardness. In the negative branch, every polymorphism admits assignments forcing zero and one on a common set of at most five coordinates. An eight-input example attains five both for a single output and for the common support. For folded operations the optimal bound is two. On unordered instances, Datalog and sublinear-width consistency solve exactly the templates admitting both ternary and quaternary weak near-unanimity polymorphisms. The remaining positive cases either admit a definition in fixed-point logic with counting (FPC) or lie in rank logic over the binary field outside FPC.
 authors: &authors
   - family-names: Peng
     given-names: Qian
@@ -24,11 +25,13 @@ preferred-citation:
   title: "A dichotomy for Boolean promise constraints with weak 3-CNF relations"
   authors: *authors
   year: 2026
-  version: "1.1.0"
-  url: "https://github.com/zxcipo753/weak-3cnf-boolean-pcsp-dichotomy/releases/tag/v1.1.0"
+  doi: "10.5281/zenodo.24988833"
+  version: "1.1.1"
+  url: "https://github.com/zxcipo753/weak-3cnf-boolean-pcsp-dichotomy/releases/tag/v1.1.1"
 keywords:
   - promise constraint satisfaction
   - Boolean polymorphisms
   - weak 3-CNF
   - output certificates
   - descriptive complexity
+  - weak near-unanimity

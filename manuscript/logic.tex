@@ -1,7 +1,7 @@
 \Needspace{14\baselineskip}
 \section{Descriptive complexity on unordered instances}\label{sec:logic}
 
-A Datalog program for bounded-width refutation must refute NO instances and stay sound on YES instances. FPC denotes fixed-point logic with counting, and $\mathrm{FPR}(\{2\})$ adds rank over $\F$. A decision sentence separates the two sides of the promise. Write $n$ for the size of the input universe.
+A Datalog refutation program uses positive rules and derives $\bot$ on every NO instance and on no YES instance. FPC denotes fixed-point logic with counting, and $\mathrm{FPR}(\{2\})$ adds rank over $\F$. A decision sentence separates the two sides of the promise. Write $n$ for the size of the input universe.
 
 \begin{theorem}\label{thm:logic}
 On the positive branch of Theorem~\ref{thm:main}, apply the following rows in order. Each required set of operations must work in one admissible orientation.
@@ -59,36 +59,74 @@ Write $I_{ab}(x,y)$ for the implication $x=a\Rightarrow y=b$ and $\bar a=1-a$. C
 The Boolean subscripts index finitely many predicates and rules. Every exclusion is sound on strong solutions. At saturation without contradiction, the implication graph admits a satisfying assignment by the 2-SAT criterion, and the local supports used in the flip argument survive.
 
 \paragraph{Thresholds at one and two thirds.}
-For $\theta=1/3$ or $2/3$ take the rational local-marginal polytope of the strong instance. Use a probability distribution on the allowed strong rows of each occurrence and a common marginal $p_v$ for each variable $v$. Reject if the polytope is empty or some $p_v$ is identically $\theta$. A strong Boolean assignment passes. Otherwise a single rational feasible point avoids all ties: in the affine hull none of the tie hyperplanes is the whole hull, and their finite union cannot cover the relative interior. Rational points are dense there. Rounding at $\theta$ yields a weak assignment by the convex-hull argument in Lemma~\ref{lem:thirds}. Testing feasibility and comparing the minimum and maximum of each marginal to $\theta$ are rational linear-programming operations definable in FPC on unordered indices~\cite{adh}. The decision requires only the answers to these tests.
+For $\theta=1/3$ or $2/3$, form the local-marginal polytope of the strong instance. Assign a distribution to the strong rows of each occurrence, with a common marginal $p_v$ for each variable $v$. Reject if the polytope is empty or some $p_v$ is identically $\theta$. A strong Boolean solution passes.
+
+If the test passes, no tie hyperplane contains the affine hull. Their finite union cannot cover the relative interior, where rational points are dense. Thus one rational point avoids all ties, and rounding at $\theta$ gives a weak solution by Lemma~\ref{lem:thirds}. The test needs only feasibility and the extrema of each $p_v$, all definable in FPC by rational linear programming on unordered indices~\cite{adh}.
 
 \paragraph{Alternating threshold.}
-For each symbol and clause index, choose a supporting equation $w\cdot d=c>0$ once from the fixed template by Lemma~\ref{lem:planes}. Every occurrence uses that equation, independently of the input instance. Undo the literal changes by substituting $x_v$ or $1-x_v$. Let $V$ be the joint rational affine solution space of \emph{all} these equations. Accept if $V$ is nonempty and every coordinate constant on $V$ is Boolean. A strong solution passes. Write $V=x^0+U$. For each varying coordinate, the directions in $U$ vanishing there form a proper hyperplane. A finite union of such hyperplanes cannot cover a rational vector space. Choose a direction outside their union. For sufficiently large $t$, each coordinate of $x^0+tu$ is at most zero or at least one. Round the former to zero and the latter to one. At a forbidden output all its normalized literal values before rounding would be nonpositive. This contradicts $w\ge0$ and $c>0$. If all coordinates are fixed, use $u=0$. Empty strong occurrences have already been handled.
+By Lemma~\ref{lem:planes}, fix a supporting equation $w\cdot d=c>0$ for each symbol and clause, to be used at every occurrence. Undo the literal changes by substituting $x_v$ or $1-x_v$. Let $V$ be the joint rational affine solution space of \emph{all} these equations. Accept if $V$ is nonempty and every coordinate constant on $V$ is Boolean. A strong solution passes. Write $V=x^0+U$. For each varying coordinate, the directions in $U$ vanishing there form a proper hyperplane. A finite union of such hyperplanes cannot cover a rational vector space. Choose a direction outside their union. For sufficiently large $t$, each coordinate of $x^0+tu$ is at most zero or at least one. Round the former to zero and the latter to one. At a forbidden output all its normalized literal values before rounding would be nonpositive. This contradicts $w\ge0$ and $c>0$. If all coordinates are fixed, use $u=0$. Empty strong occurrences have already been handled.
 
 For example, one clause forbids $000$ on exact-one strong rows and gives $x+y+z=1$. Another forbids $111$ on rows with $x\ne y$ and gives $(1-x)+(1-y)=1$. Their shared equations force $z=0$, while $x+y=1$ still permits $(-1,2,0)$. Rounding gives $010$, which satisfies both clauses. On a repeated triple $(v,v,v)$, exact-one against $\NAE$ gives $3v=1$. The only point fails the fixed-coordinate test. In general each varying coordinate ranges over all of $\Q$, so the fixed-coordinate test is equivalent to feasibility of $V\cap\{x_v=0\}$ or $V\cap\{x_v=1\}$ for every $v$. This is an FPC test by~\cite{adh}.
 
-\paragraph{When bounded width fails.}
-Atserias and Dalmau~\cite[Corollary 2 in the full version]{ad} show that even sublinear consistency width $o(n)$ for a finite promise template gives a weak near-unanimity polymorphism of every arity $m\ge3$. In arity three the identities $g(y,x,x)=g(x,y,x)=g(x,x,y)$ force symmetry on both Boolean middle weight levels. Without a constant diagonal, normalization gives one of the four symmetric idempotent ternary tables $A_3,O_3,M_3,P_3$. To exclude both $o(n)$-width consistency and Datalog in the second row of Theorem~\ref{thm:logic}, it remains to see why a surviving parity there would already have qualified in the first row.
+\paragraph{Consistency width and Datalog.}
+We use the definition of width in Atserias and Dalmau~\cite[\S3.1 in the full version]{ad}. For $k\ge1$, a $k$-strategy from $X$ to $A$ is a nonempty family of partial homomorphisms on at most $k$ elements of $X$, closed under restriction. Every member with fewer than $k$ elements in its domain must extend within the family to any one further element. Width $k(n)$ suffices if every $n$-element instance $X$ with a $k(n)$-strategy to $A$ maps to $B$.
+
+If a Datalog refutation program uses at most $k$ variables per rule, width $k$ suffices. Indeed, suppose $X$ has a $k$-strategy to $A$. By induction on derivations, each derived fact on $X$ maps to a derived fact on $A$ under every member of the strategy defined on its arguments. Restrict the map to the head tuple of the last rule and extend it to all elements in this rule instance. The resulting map preserves the input facts, and the induction hypothesis applies to the derived premises. A derivation of $\bot$ on $X$ would therefore refute $A$ itself, a YES instance. Hence $X$ maps to $B$.
+
+\paragraph{The obstruction at arity three.}
+For $m\ge3$, an $m$-ary polymorphism $g$ is a \emph{weak near-unanimity} (WNU) operation if, for all $x,y\in D$,
+\[
+ g(y,x,\ldots,x)=g(x,y,\ldots,x)=\cdots=g(x,\ldots,x,y).
+\]
+These identities require no idempotence and survive output relabeling. By Atserias and Dalmau~\cite[Corollary~2 in the full version]{ad}, sublinear consistency width implies a WNU polymorphism of every arity $m\ge3$.
+
+On the Boolean domain a ternary WNU is symmetric on inputs of weight one and on inputs of weight two. Without a constant homomorphism, normalizing its diagonal gives one of $A_3,O_3,M_3,P_3$. The first three yield Datalog programs. To rule out sublinear width in the second row of Theorem~\ref{thm:logic}, we must exclude parity in every admissible orientation.
 
 \paragraph{Isolation of parity.}
 Suppose the first row fails and parity survives in some orientation. Then $T_5$ fails there. Of the five masks, only 134 is compatible with $P_3$. In each other mask three distinct rows sum to $000$ over $\F$. Parity is folded, so the XOR normalization of the clause is exact. Mask 134 contains $111$, giving a projected strong row complementary to the forbidden pattern. This rules out the opposite diagonal, since an original strong extension maps under that opposite diagonal to a weak clause violation.
 
-Take one minimal witness each for $A_3,O_3,M_3$ from Lemma~\ref{lem:cover}. Intersect their ternary spectra with the signed atom for mask 134, that is, rows $\{001,010,111\}\xor b$ forbidding $b$ for each sign $b$. A permutation of relation positions leaves its spectrum unchanged. Among the intersections containing $P_3$ the only possible tables are the projections and parity. One way to verify the finite step is first to inspect the $4^3$ choices without the last atom. Every spectrum containing parity is contained in
-\[
-            \{\mathtt{8E,96,AA,B2,CC,D4,F0}\}.
-\]
-In particular neither $L$ nor $H$ occurs. Intersecting with the signed atom removes $\mathtt{8E,B2,D4}$. Each check uses the same triple-of-rows test as Lemma~\ref{lem:cover}. Thus no diagonal in the second row admits parity. That row has no ternary weak near-unanimity polymorphism, excluding even sublinear width.
+We claim that every normalized polymorphism in this orientation is folded. Suppose binary meet survives. Since $A_3$ fails, three strong rows of some projected clause have meet $b$, the forbidden tuple, but no two have meet $b$. Each row must therefore have a position where it alone is zero. These three positions are distinct and exhaust the clause. The rows are $011,101,110$ up to order, and their parity is $000=b$, a contradiction. Dually, binary join would force the three unit rows against $111$, again contradicting parity. Now if $f(X)=f(X^c)$ for some support $X$, identifying inputs within $X$ and within $X^c$ gives binary meet or join by idempotence. This proves the claim.
 
-Now take any normalized polymorphism $f$. For disjoint $X,Y$, its ternary minor on the three parts $X,Y,(X\cup Y)^c$ is linear over $\F$. Consequently $f(X\cup Y)=f(X)\xor f(Y)$. Singleton induction expresses $f$ as an odd linear form, oddness following from idempotence. Conversely all odd sums preserve the template by the affine-hull sandwich of Section~\ref{sec:positive}. We have identified the entire oriented minion.
+In particular $L$ and $H$ are excluded, since identifying their last two inputs gives join and meet, respectively. With $T_5$ absent and the opposite diagonal impossible, parity therefore puts the template in the third row whenever the first row fails. The second row has no ternary WNU and hence cannot have sublinear consistency width.
 
-\paragraph{Binary rank is necessary and sufficient.}
-The affine sandwich yields the upper bound by comparing the ranks of the coefficient and augmented matrices over $\F$. Fixed local equations define these matrices, using multiplicities modulo two at repeated variables. For the lower bound use the two ternary equations with right-hand sides zero and one. In the ICALP version, Atserias--Bulatov--Dawar~\cite[Definition 1 and Theorem 4]{abd} include equations of arities one through three (see also the journal version~\cite{abdj}). Over $\F$ the fixed gadgets
+Return to the third row of Theorem~\ref{thm:logic}. A folded idempotent ternary operation is determined by its values on the three unit vectors. The possibilities are the projections, $M_3$, $P_3$ and the three permutations of $T_3$. Majority fails by assumption, and mask 134 excludes $T_3$ since $001+010-111$ is coordinatewise nonpositive. Folding makes this witness valid for every sign of the clause. Thus only projections and parity remain.
+
+Let $f$ be any normalized polymorphism. For disjoint $X,Y$, its ternary minor on the three parts $X,Y,(X\cup Y)^c$ is linear over $\F$. Evaluating at $110,100,010$ gives $f(X\cup Y)=f(X)\xor f(Y)$. Singleton induction expresses $f$ as an odd linear form, oddness following from idempotence. Conversely all odd sums preserve the template by the affine-hull sandwich of Section~\ref{sec:positive}. We have identified the entire oriented minion.
+
+\paragraph{The parity case lies in binary rank logic and outside FPC.}
+The affine sandwich yields the upper bound by comparing the ranks of the coefficient and augmented matrices over $\F$. Fixed local equations define these matrices, using multiplicities modulo two at repeated variables. For the lower bound use the two ternary equations with right-hand sides zero and one. In the ICALP version, Atserias--Bulatov--Dawar~\cite[Definition 1 and Theorem 4]{abd} include equations of arities one through three (see also the journal version~\cite{abdj}). The following gadgets over $\F$ use only the two ternary relations.
 \begin{align*}
  x=b &\quad\Longleftrightarrow\quad x+x+x=b,\\
  x+y=b &\quad\Longleftrightarrow\quad
-        \exists o\,(x+y+o=b\ \land\ o+o+o=0)
+        \exists o\,(x+y+o=b\ \land\ o+o+o=0).
 \end{align*}
-use only the two ternary relations. Take $o$ fresh per occurrence, also when the terminals coincide. This brings their counting-infinitary-logic lower bound to the exact ternary vocabulary.
+Use a fresh $o$ per occurrence, even when the terminals coincide. This transfers their counting-infinitary-logic lower bound to the ternary vocabulary.
 
 We use the fixed-power indicator construction~\cite{bbko}. For each right-hand side let $E$ be its four satisfying triples. Make a gadget on the 16 elements of $D^E$ with all the relation facts of $A^E$, and designate the three column vectors of the rows of $E$ as terminals. For a satisfying row, evaluation at that row extends its terminal assignment to a strong solution. A weak solution of the diagram is a polymorphism $A^E\to B$. After the one fixed output normalization it is an odd sum of input coordinates, hence the terminal triple is an odd sum of rows of $E$ and satisfies the original equation. This is the same normalization at every gadget. Share terminals at common or repeated variables and give each occurrence its own interiors. The three column vectors are distinct within each gadget. Fixed tags for vertices and copies indexed by the relation symbol and occurrence tuple define this replacement by a finite-copy first-order interpretation on unordered structures. It carries satisfiable systems to strong YES instances, and any weak solution decodes to a satisfying assignment. An FPC separator would therefore decide ternary XOR in FPC, contrary to~\cite{abd}. This proves Theorem~\ref{thm:logic}.
 
 For a strict promise example let $O=\{001,010,100,111\}$ be odd parity, impose $O\to\OR_3$ and retain crisp disequality. Disequality rules out constants and enforces folding. The row $111$ rules out negation. The singleton rows defeat majority, and $001+010-111$ with a cancelling pair defeats $T_5$. Ternary parity survives, so the least level here is binary rank logic. With the pair $O\to\OR_3$ alone the constant-one homomorphism would already decide the promise.
+
+\Needspace{12\baselineskip}
+\begin{corollary}[A finite test for Datalog]\label{cor:wnu}
+For every finite Boolean promise template $(A,B)$ of weak width three, the following conditions are equivalent.
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item[(i)] $\PCSP(A,B)$ admits a Datalog refutation program.
+\item[(ii)] Consistency of width $k(n)=o(n)$ suffices for $\PCSP(A,B)$.
+\item[(iii)] $\Pol(A,B)$ contains a ternary WNU and a quaternary WNU.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+A fixed program has a uniform bound on the number of variables per rule, so (i) gives constant width and hence~(ii). By Atserias and Dalmau~\cite[Corollary~2 in the full version]{ad}, (ii) gives a WNU of every arity $m\ge3$. Taking $m=3,4$ yields~(iii).
+
+Assume~(iii). The two operations need not be given with the same diagonal. A constant homomorphism gives~(i) immediately. Otherwise normalize the ternary WNU by its diagonal. The resulting operation is one of $A_3,O_3,M_3,P_3$, so the template lies in the positive branch. If the first row of Theorem~\ref{thm:logic} fails, the only possibility is $P_3$. The isolation argument above then places the template in the third row and leaves just one admissible diagonal.
+
+The quaternary WNU must have this same diagonal. After output normalization it is still a WNU and, by the description of the third row, has the form
+\[
+ g(x_1,x_2,x_3,x_4)=\sum_{i=1}^4 a_i x_i,
+ \qquad a_i\in\F,\qquad \sum_{i=1}^4 a_i=1.
+\]
+The WNU identities give the same value on all four unit vectors, so $a_1=a_2=a_3=a_4$. Their sum is then zero in $\F$, a contradiction. Thus the first row applies and gives~(i).
+\end{proof}
+
+Neither arity alone suffices. The strict promise example above has ternary parity but no quaternary WNU. Conversely, the pinned templates in class~2 of Table~\ref{tab:classes} admit $L$ and hence the symmetric four-input $1/3$ threshold by Lemma~\ref{lem:thirds}. The pins force idempotence, and the four defining witnesses exclude all four idempotent ternary WNUs.
