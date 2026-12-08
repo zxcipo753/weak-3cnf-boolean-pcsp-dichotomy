@@ -77,7 +77,8 @@ def PairControls {n} (f : Op n) (a b j : Fin n) :=
 
 theorem large_nand_certificates {n} {f : Op n} (h : KLaws (Wins f)) (nand : NandLaw (Wins f))
     (large : 6 ≤ (positives (Wins f)).length) :
-    ∃ a b j : Fin n, a ≠ b ∧ PairControls f a b j ∧ (∀ k, PairControls f a b k → k = j) ∧
+    ∃ a b j : Fin n, a ≠ b ∧ Wins f (single a) ∧ Wins f (single b) ∧
+      PairControls f a b j ∧ (∀ k, PairControls f a b k → k = j) ∧
       ∃ M : List (Fin n), M.length ≤ 4 ∧ Certifies f M (fun i => decide (i = j)) false ∧
         ∃ B b, B.length ≤ 3 ∧ (∀ i ∈ B, i ∈ M) ∧ Certifies f B b true := by
   classical
@@ -131,7 +132,8 @@ theorem large_nand_certificates {n} {f : Op n} (h : KLaws (Wins f)) (nand : Nand
     have he : compl (union Y (single (u 2))) = X := set_ext fun i => by
       simp only [compl,union,Y,single]; grind
     rwa [he] at no
-  refine ⟨u 0,u 1,j,(diff 0 1).mpr (by decide),ctrl,?_,[u 0,u 1,u 2,j],by simp,?_,?_⟩
+  refine ⟨u 0,u 1,j,(diff 0 1).mpr (by decide),pos 0,pos 1,ctrl,?_,
+    [u 0,u 1,u 2,j],by simp,?_,?_⟩
   · intro k hk
     apply Classical.byContradiction
     intro hn

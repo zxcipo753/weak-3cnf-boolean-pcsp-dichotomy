@@ -4,7 +4,7 @@ The four witnesses in Lemma~\ref{lem:cover} define a \emph{base language} consis
 
 Table~\ref{tab:classes} groups 1,024 four-witness choices into 14 distinct pinned base minions. The single-symbol census below counts a different set of objects, the 50,267 labeled ternary strong/weak pairs admitting a homomorphism.
 
-\begin{table}[htbp]\centering
+\begin{table}[H]\centering
 \begin{tabular}{crrrcl}\toprule
 Class & Choices & Dual & Ternary tables & Non-unate member & Further tests\\\midrule
 0 &624&0&3&no&none\\
@@ -25,7 +25,12 @@ Class & Choices & Dual & Ternary tables & Non-unate member & Further tests\\\mid
 \caption{Pinned base minions, numbered by first occurrence in lexicographic product order in Lemma~\ref{lem:cover}. Further tests are common to all four atoms.}\label{tab:classes}
 \end{table}
 
-Table~\ref{tab:classes} counts 328 positive choices and 696 hard choices \emph{among the base languages}. For example, one might hope to detect hardness from the omission of the four classical operations and alternating threshold. In class 2 the $1/3$ threshold of arity $3m+1$ has minimum one-certificate size $m+1$ and minimum zero-certificate size $2m+1$. Its base language omits $T_5$. To check the non-unate column, retain an input whose direction reverses and group the other inputs by their two bits in the two contexts of reversal. This compresses any failure of unateness to at most five inputs. Enumerating the two contexts and solving the finite truth-table constraints gives the indicated four classes. Each of these already has a successful thirds test.
+Table~\ref{tab:classes} counts 328 positive choices and 696 hard choices \emph{among the base languages}.
+
+\Needspace{5\baselineskip}
+Class 2 shows why omitting the four classical operations and $T_5$ does not suffice for hardness. Its $1/3$ threshold of arity $3m+1$ requires at least $m+1$ fixed coordinates to force one and at least $2m+1$ to force zero. Both bounds are attained.
+
+To check the non-unate column, retain an input whose direction reverses and group the other inputs by their two bits in the two contexts of reversal. This compresses any failure of unateness to at most five inputs. Enumerating the two contexts and solving the finite truth-table constraints gives the indicated four classes. Each of these already has a successful thirds test.
 
 Dropping the pins on the same four atoms gives 792 positive choices and 232 hard choices. Of the 696 pinned hard choices, 400 then admit Datalog, 64 admit FPC outside Datalog, and 232 remain hard. Of the 328 pinned positive choices, all initially in FPC outside Datalog, 112 then admit Datalog. Section~\ref{sec:logic} proves the logical distinctions.
 

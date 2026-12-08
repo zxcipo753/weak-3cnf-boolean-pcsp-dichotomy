@@ -4,6 +4,7 @@ For an input-position map $\pi:[n]\to[m]$, the minor $f_\pi$ is given by $f_\pi(
 
 Without a constant, $d_f$ is a permutation $h$. Postcomposition with $h^{-1}$ identifies the operations of diagonal $h$ with the idempotent polymorphisms of $(A,h^{-1}B)$. It commutes with minors, and the weak structures are isomorphic. Test every symbol in this same orientation. Both pins force the identity diagonal. A different change of labels, complementation on \emph{both} domains, sends $f$ to its dual $f^d(x)=1-f(\bar x)$ and preserves idempotence. We will distinguish both global changes from a coordinatewise change of literals at one clause.
 
+\Needspace{10\baselineskip}
 \begin{lemma}\label{lem:project}
 Replace each symbol by the pairs $(\operatorname{pr}_J R^A,D^J\setminus\{b\})$, one for each weak clause forbidding $b$ on distinct positions $J$. The polymorphism minion is unchanged in every positive arity.
 \end{lemma}
@@ -63,7 +64,7 @@ With AHM's one-based indexing and $s=\sum_{i\ {\rm odd}}x_i-\sum_{i\ {\rm even}}
 \[
  \Bigl[\sum_i(-1)^{1+i+x_i}>0\Bigr]=[1-2s>0]=[s\le0].
 \]
-This complements the idempotent $[s>0]$ used in the tractability discussion and examples. For Lemma~4.5, under the printed formula the singleton $\{111\}$, which lies on a positive plane, maps on repeated copies to $000$. Under the idempotent convention take $\{001,010,011\}$. The normal $(1,0,0)$ gives common value zero, while $001+010-011=000$ witnesses failure. Lemma~\ref{lem:planes} uses a strictly positive common value and covers constant columns.
+This complements the idempotent $[s>0]$ used in the tractability discussion and examples. For Lemma~4.5, under the printed formula the singleton $\{111\}$, which lies on a positive plane, maps on repeated copies to $000$. Under the idempotent convention take $\{001,010,011\}$. The normal $(1,0,0)$ gives common value zero, while $001+010-011=000$ witnesses failure. Daoud~\cite[Lemma~2.42, pp.~21--22, footnote~1]{daoud} identified this zero-level defect and records consulting AHM. His corrected criterion in arbitrary arity characterizes preservation against OR by the full alternating-threshold family via a nonnegative integer normal with positive common value. At width three, Lemma~\ref{lem:planes} shows that $T_5$ alone tests the family, a binary normal suffices, and failure has five minimal obstruction types up to permutation.
 \end{remark}
 
 For the seven positive tests we now have symmetric operations in unbounded arities or alternating operations with two symmetric blocks of unbounded minimum size. Postcompose by $h$ to return them to the original template. The BLP+AIP characterization is Theorem~5.1 of the 2020 \emph{SIAM Journal on Computing} paper~\cite{bgwz}. In arXiv:1907.04383v3 the sufficient algorithmic direction is Theorem~3 and the equivalence is Theorem~4. For any $k\ge1$, an alternating operation already has blocks $(k,k+1)$. For a symmetric family, use it on one block and ignore the other: one of $k,k+1$ is odd, and one is coprime to three.

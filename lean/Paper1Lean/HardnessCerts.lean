@@ -123,7 +123,7 @@ theorem five_masks_certificates {n} {f : Op n} (h : KLaws (Wins f)) {r}
   · exact h.small_shared_certificates (small_masks_bound h small pres)
   · by_cases few : (positives (Wins f)).length ≤ 5
     · exact h.small_shared_certificates few
-    · obtain ⟨_,_,_,_,_,_,M,hm,cz,B,b,_,sub,co⟩ :=
+    · obtain ⟨_,_,_,_,_,_,_,_,M,hm,cz,B,b,_,sub,co⟩ :=
         large_nand_certificates h (nand_law_of_mask106 pres) (by omega)
       exact ⟨M,by omega,M,B,_,b,fun _ hi => hi,sub,cz,co⟩
 

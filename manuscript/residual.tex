@@ -1,6 +1,6 @@
 \section{From failed tests to five unsigned obstructions}\label{sec:residual}
 
-Fix an admissible diagonal and work in its idempotent orientation. Identify an input with its support in $N=[n]$, and call $S$ winning or losing according as $f(S)$ is one or zero. To pass from finite test failures to operations of arbitrary arity, we will show that a single choice of duality puts the whole orientation in the minion $K$ defined by two laws on supports.
+Fix an admissible diagonal and work in its idempotent orientation. Identify an input with its support in $N=[n]$, and call $S$ winning or losing according as $f(S)$ is one or zero. To pass from finite test failures to operations of arbitrary arity, we will show that a single choice of duality puts the whole orientation in $K$. Define $K$ to be the minion of \emph{idempotent} operations satisfying the following two laws on supports.
 \begin{align}
  &X,Y\text{ disjoint and losing}\ \Longrightarrow\ X\cup Y\text{ loses},\label{eq:loss}\\
  &\text{in every tripartition of }N\text{ at least one part loses}.\label{eq:partition}
@@ -40,7 +40,7 @@ Containment and dual containment now use only two intersections of bit sets. The
 Duality commutes with minors, so the row-grouping argument applies on the chosen side. The inclusion therefore holds for the entire orientation, including all refinements of the four witness atoms.
 \end{proof}
 
-After simultaneous duality if needed we may work inside $K$. Complementary sets cannot both lose by~\eqref{eq:loss}, since $N$ wins. Equivalently $f^d\le f$ pointwise. Disjoint winning sets have losing complementary remainder by~\eqref{eq:partition}, so their union wins. Set
+The first six failures thus put the entire orientation in $K$ up to simultaneous duality, and if the seventh test fails, it supplies a clause violated by $T_5$ in that same orientation. Complementary sets cannot both lose by~\eqref{eq:loss}, since $N$ wins. Equivalently $f^d\le f$ pointwise. Disjoint winning sets have losing complementary remainder by~\eqref{eq:partition}, so their union wins. Set
 \[
                  I=\{i:f(\{i\})=1\},\qquad J=N\setminus I .
 \]

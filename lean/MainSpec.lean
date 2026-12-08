@@ -4,6 +4,7 @@ import Paper1Lean.Census
 /-! The specification checks the arities, both certificate values, the exact mark bounds
 and the quantifier order at the public interface. -/
 open Paper1Lean
+open BooleanPromise (single)
 
 example (T : Template) (weak : Weak3CNF T) :
     (∃ b : Bool, Hom T.strong T.weak (fun _ => b)) ∨
@@ -17,6 +18,11 @@ example (T : Template) (weak : Weak3CNF T) :
   · exact Or.inr (Or.inl ⟨⟨h,hom,w,hw⟩,blocks⟩)
   · exact Or.inr (Or.inr hard)
 
+example {T : Template} (weak : Weak3CNF T) (noC : ¬ConstantBranch T)
+    (noW : ¬FiniteTestBranch T (fun _ => True)) {n} {f : Op n} (hf : Pol T n f) :
+    SharedCerts f 5 :=
+  (negative_certificate weak noC noW hf).1
+
 example (T : Template) (weak : Weak3CNF T) (fold : ∀ n f, Pol T n f → Folded f) :
     ConstantBranch T ∨
     ((∃ h : Bool, Hom T.strong T.weak (swap h) ∧ ∃ w : Test,
@@ -28,7 +34,8 @@ example (T : Template) (weak : Weak3CNF T) (fold : ∀ n f, Pol T n f → Folded
 
 example {n} (f : Op n) (k : KLaws (Wins f)) (mask : Preserves f (cubeRel 106) positiveOR)
     (many : 6 ≤ (positives (Wins f)).length) :
-    ∃ a b j, a ≠ b ∧ PairControls f a b j ∧ (∀ j', PairControls f a b j' → j' = j) ∧
+    ∃ a b j, a ≠ b ∧ Wins f (single a) ∧ Wins f (single b) ∧
+      PairControls f a b j ∧ (∀ j', PairControls f a b j' → j' = j) ∧
       ∃ M : List (Fin n), M.length ≤ 4 ∧ Certifies f M (fun i => decide (i = j)) false ∧
         ∃ B b, B.length ≤ 3 ∧ (∀ i ∈ B, i ∈ M) ∧ Certifies f B b true :=
   large_nand_certificates k (nand_law_of_mask106 mask) many

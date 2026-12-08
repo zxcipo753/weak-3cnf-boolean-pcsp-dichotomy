@@ -28,18 +28,18 @@ Suppose the resulting assignment violates a clause, and normalize each literal t
 
 For example, with both pins and disequality in the template, use one exact-one-to-$\OR_3$ atom on three free variables. It admits parity and $T_5$. The solution $000$ of its binary projections violates the weak clause, but the flip gives $111$, which satisfies it. Pins used on separate variables stay fixed.
 
-Here are the positive rules implementing the two steps. Fix a projected symbol $P$ with strong table $U$. For $t\in U$ let $E_t(\bar x)$ mean that this tuple is excluded at $P(\bar x)$, and let $F_a(x)$ mean that $x=a$ is forbidden. For each position $i$, and each pair $i,j$ with $t_i\ne t_j$, respectively, use
+Here are the positive rules implementing the two steps. Fix a projected symbol $P$ with strong table $U$. For $t\in U$ let $E^P_t(\bar x)$ mean that this tuple is excluded at $P(\bar x)$, and let $F_a(x)$ mean that $x=a$ is forbidden. Only the exclusion predicates $E^P_t$ depend on $P$. The forbidden values $F_a$ and forbidden pairs $B_{ab}$ are shared across symbols. For each position $i$, and each pair $i,j$ with $t_i\ne t_j$, respectively, use
 \[
 \begin{aligned}
- E_t(\bar x)&\leftarrow P(\bar x), F_{t_i}(x_i),\\
- E_t(\bar x)&\leftarrow P(\bar x), x_i=x_j .
+ E^P_t(\bar x)&\leftarrow P(\bar x), F_{t_i}(x_i),\\
+ E^P_t(\bar x)&\leftarrow P(\bar x), x_i=x_j .
 \end{aligned}
 \]
 The equality in the second rule is implemented by repeating the variable in those positions. For each position and each pair of distinct positions add the rules
 \[
 \begin{aligned}
- F_a(x_i)&\leftarrow P(\bar x),\ \bigwedge_{t\in U:\ t_i=a} E_t(\bar x),\\
- B_{ab}(x_i,x_j)&\leftarrow P(\bar x),\ \bigwedge_{t\in U:\ (t_i,t_j)=(a,b)} E_t(\bar x).
+ F_a(x_i)&\leftarrow P(\bar x),\ \bigwedge_{t\in U:\ t_i=a} E^P_t(\bar x),\\
+ B_{ab}(x_i,x_j)&\leftarrow P(\bar x),\ \bigwedge_{t\in U:\ (t_i,t_j)=(a,b)} E^P_t(\bar x).
 \end{aligned}
 \]
 An empty conjunction leaves just the guard. Exhausting all $t\in U$ gives $\bot$.
