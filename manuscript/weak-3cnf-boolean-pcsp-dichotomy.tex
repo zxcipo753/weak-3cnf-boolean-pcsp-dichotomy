@@ -1,12 +1,16 @@
 \documentclass[11pt,letterpaper]{article}
 \usepackage[letterpaper,margin=1.12in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{amsmath,amssymb,amsthm,booktabs,float,needspace}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
 \hypersetup{pdftitle={A dichotomy for Boolean promise constraints with weak 3-CNF relations},pdfauthor={Qian Peng and Peiwei Wu}}
 \raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
 \newcommand{\Pol}{\operatorname{Pol}}
 \newcommand{\PCSP}{\operatorname{PCSP}}
 \newcommand{\OR}{\mathrm{OR}}
@@ -21,11 +25,11 @@
 \title{A dichotomy for Boolean promise constraints\\ with weak 3-CNF relations}
 \author{\href{https://orcid.org/0009-0009-2486-2485}{Qian Peng}\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}\qquad
 \href{https://orcid.org/0009-0008-3096-1669}{Peiwei Wu}}
-\date{8 December 2026}
+\date{December 8, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-We classify finite Boolean promise constraint languages in which each weak relation is a conjunction of clauses of width at most three on its own coordinates. The strong relations are arbitrary. After checking for constant homomorphisms, seven operations tested in each admissible output orientation distinguish polynomial-time solvability from NP-hardness. In every negative case, each polymorphism admits a partial input assignment forcing zero and another forcing one, each on at most six coordinates. For folded operations the bound drops to two and is attained. The proof reduces failure of common operations to five ternary obstructions. For the obstruction given by the graph of NAND, a partition of the increasing coordinates forces several restrictions to share one controlling decreasing coordinate. On unordered instances the positive cases separate into Datalog, fixed-point logic with counting outside Datalog, and rank logic over the binary field outside fixed-point logic with counting.
+We classify finite Boolean promise constraint languages in which each weak relation is a conjunction of clauses of width at most three on its own coordinates. The strong relations are arbitrary. After checking for constant homomorphisms, seven operations tested in each admissible output orientation distinguish polynomial-time solvability from NP-hardness. In the negative branch, every polymorphism admits assignments forcing zero and one on a common set of at most five coordinates. An eight-input example attains five both for a single output and for the common support. For folded operations the optimal bound is two. On unordered instances the positive cases separate into Datalog, fixed-point logic with counting outside Datalog, and rank logic over the binary field outside fixed-point logic with counting.
 \end{abstract}
 
 \section{Introduction}
@@ -39,7 +43,7 @@ Let $\cT=(A,B)$ consist of two structures on $D=\D$ with the same finite relatio
 For every fixed Boolean template of weak width three the following rule decides its complexity.
 A constant homomorphism gives a polynomial-time algorithm. Otherwise, for each permutation $h:A\to B$ that is a homomorphism, relabel the weak domain by $h^{-1}$. If any one of the seven operations in Table~\ref{tab:tests} preserves every symbol in one such orientation, the combined basic linear programming and affine integer programming relaxation (\textup{BLP+AIP}) solves the promise problem in polynomial time.
 
-If every test fails, every polymorphism has certificates of size at most six for each output, and the problem is NP-complete under promise-preserving polynomial-time reductions. A folded polymorphism in this branch has both certificates of size at most two. This last bound is sharp.
+If every test fails, the problem is NP-complete under promise-preserving polynomial-time reductions. For every polymorphism at most five coordinates carry certificates for both outputs and suffice as marks for injective choice. An eight-input polymorphism requires five coordinates to force zero and four to force one, so five is optimal both for the uniform per-output bound and for a common certificate support. For folded operations the corresponding sharp certificate bound is two.
 \end{theorem}
 
 Here $f$ is \emph{folded} if $f(\bar x)=1-f(x)$, with $\bar x$ the bitwise complement. Disequality enforces this identity. The theorem also covers completely unsigned templates, mixed asymmetric relations and any choice of unary constraints. The polynomial algorithms and hardness implications are unconditional. The assumption $\mathrm P\ne\mathrm{NP}$ is needed only to call the two complexity labels mutually exclusive.
@@ -57,11 +61,15 @@ $T_5$ & $[x_1+x_2+x_3>x_4+x_5]$ & alternating thresholds\\\bottomrule
 \end{table}
 
 \paragraph{Prior work and the obstruction at width three.}
-Schaefer's Boolean CSP dichotomy gives the classical closure tests~\cite{schaefer}. For promise templates, preservation is from strong rows to a weak output. One cannot in general iterate the preserving operation. Ficak, Kozik, Ol\v{s}\'ak and Stankiewicz classify symmetric Boolean promise languages~\cite{fkos}. Austrin, H{\aa}stad and Martinsson (AHM) study promise-usefulness for a single pair~\cite{ahm}. Their folded pinned ternary OR-target table has 39 predicate classes, 33 easy and six hard. Their Theorem~2.15 uses folding to turn one-output fixing assignments into hardness. Their unfolded Lemma~5.10 gives a one-output bound under two exclusions after zero-fixing. A common family for a mixture cannot be read off from the individual labels, as the introductory example shows. The companion paper~\cite{companion} treats quaternary relations and outer-layer extensions of not-all-equal under different hypotheses.
+Schaefer's Boolean CSP dichotomy gives the classical closure tests~\cite{schaefer}. For promise templates, preservation is from strong rows to a weak output. One cannot in general iterate the preserving operation. Brakensiek and Guruswami proved a dichotomy for symmetric Boolean promise languages allowing variable negations~\cite{bg}. Ficak, Kozik, Ol\v{s}\'ak and Stankiewicz removed the negation hypothesis for symmetric Boolean promise languages~\cite{fkos}.
+
+Brandts and {\v Z}ivn{\'y}~\cite{bz} study extensions of $t$-in-$k$ on the strong side and deletions from $\NAE$ on the weak side. Their Theorem~11 determines when BLP+AIP succeeds on the former, and Theorem~14 gives a complexity dichotomy for the latter. At $k=3$ both families are single-symbol cases of weak width three. In particular, Theorem~\ref{thm:main} gives hardness for the proper strong extensions at this arity where their Theorem~11 rules out BLP+AIP. The same criterion applies across arbitrary mixtures of symbols and gives sharp output certificates and a classification on unordered inputs.
+
+Austrin, H{\aa}stad and Martinsson (AHM) study promise-usefulness for a single pair~\cite{ahm}. Their folded pinned ternary OR-target table has 39 predicate classes, 33 easy and six hard. Their Theorem~2.15 uses folding to turn one-output fixing assignments into hardness. Their unfolded Lemma~5.10 gives a one-output bound under two exclusions after zero-fixing. A common family for a mixture cannot be read off from the individual labels, as the introductory example shows. The companion paper~\cite{companion} treats quaternary relations and outer-layer extensions of not-all-equal under different hypotheses.
 
 Daoud proves the general two-sided fixing-assignment criterion in the unfolded setting~\cite[\S2.5.2, Definitions 2.28--2.30 and Theorem 2.32, p.~17]{daoud}. A one-fixing assignment in the dual minion is a zero-fixing assignment in the original minion after complementing its prescribed inputs. Taking the identity minion homomorphism gives the criterion used here. Daoud marks the union of the two supports in \S4.3.1, pp.~44--45. More generally his theorem allows a minion homomorphism into any minion with bounded fixing assignments for itself and its dual. His \S5.2, Table~5.1, p.~63, classifies twelve unfolded single-predicate ternary promise-usefulness classes, nine useful and three useless. Our contribution is to prove that \emph{every} test-negative mixed template of weak width three satisfies this criterion in all arities, with explicit bounds. We give the short reduction to the published injective layered condition of Banakh and Kozik~\cite[Theorem 3.1 and Appendix B]{bk}.
 
-There is a precise alternative comparison with the November preprint of Brakensiek, Guruswami, Kozik and Ren (BGKR)~\cite[Theorem 2.6]{bgkr}. Our width-three reduction proves that all remaining operations are unate and that in either diagonal orientation one of five unsigned masks applies. For each mask, a two-block operation of sizes $(3,4)$ is already impossible (Table~\ref{tab:blocks}). Combining those facts with the preprint yields another proof of the decision split. Its Proposition~2.7 concerns certificates specifying the \emph{direction} of a set of inputs. Our certificates force each \emph{output value}. The proof below uses published complexity theorems and establishes these quantitative bounds and the descriptive classification independently of BGKR.
+For a Boolean template all of whose polymorphisms are unate, Brakensiek, Guruswami, Kozik and Ren (BGKR)~\cite[Theorem 2.6]{bgkr} give a dichotomy according to the existence of two-block polymorphisms of sizes $(t,t+1)$ for every $t$. Our reduction proves unateness in the residual cases and excludes $(3,4)$ blocks there (Table~\ref{tab:blocks}), so their theorem also gives the decision split. Their Proposition~2.7 certifies input directions. Our direct hardness proof uses published complexity theorems and gives certificates forcing both outputs, a sharp common support of five for the marking argument, and the logical classification in Section~\ref{sec:logic}.
 
 \paragraph{Plan of proof.}
 Projection onto the coordinates of each weak clause preserves the entire polymorphism minion. On the three-cube a successful common test extends to unbounded block symmetry. After the first six tests fail, disjoint unions and tripartitions control every operation, up to simultaneous duality. Failure of the seventh test then gives an explicit obstruction to large certificates. We prove the hardness implication before counting the finite base languages. The final classification identifies which positive templates require counting or binary rank.

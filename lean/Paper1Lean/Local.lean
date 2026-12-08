@@ -99,4 +99,17 @@ theorem twoCerts_swap {n} {f : Op n} {s} (b : Bool) (h : TwoCerts (swap b ∘ f)
   · exact ⟨back false h.1,back true h.2⟩
   · exact ⟨back true h.2,back false h.1⟩
 
+theorem sharedCerts_dual {n} {f : Op n} {s} (h : SharedCerts (dualOp f) s) :
+    SharedCerts f s := by
+  obtain ⟨M,hm,A,B,a,b,hA,hB,cA,cB⟩ := h
+  exact ⟨M,hm,B,A,_,_,hB,hA,dual_involution f ▸ cert_dual cB,dual_involution f ▸ cert_dual cA⟩
+
+theorem sharedCerts_swap {n} {f : Op n} {s} (b : Bool) (h : SharedCerts (swap b ∘ f) s) :
+    SharedCerts f s := by
+  obtain ⟨M,hm,A,B,x,y,hA,hB,cA,cB⟩ := h
+  have eq : swap b ∘ (swap b ∘ f) = f := funext fun t => swap_involution b (f t)
+  cases b
+  · exact ⟨M,hm,A,B,x,y,hA,hB,eq ▸ cert_swap false cA,eq ▸ cert_swap false cB⟩
+  · exact ⟨M,hm,B,A,y,x,hB,hA,eq ▸ cert_swap true cB,eq ▸ cert_swap true cA⟩
+
 end Paper1Lean

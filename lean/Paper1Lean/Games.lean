@@ -104,11 +104,11 @@ noncomputable def positives {n} (W : SetN n → Prop) : List (Fin n) := by
 theorem positives_nodup {n} (W : SetN n → Prop) : (positives W).Nodup := by
   exact (List.nodup_finRange n).filter _
 
-theorem KLaws.small_certificates {n} {f : Op n} (h : KLaws (Wins f))
-    {s} (small : (positives (Wins f)).length ≤ s) : TwoCerts f s := by
+theorem KLaws.small_shared_certificates {n} {f : Op n} (h : KLaws (Wins f))
+    {s} (small : (positives (Wins f)).length ≤ s) : SharedCerts f s := by
   let I := positives (Wins f)
-  refine ⟨⟨I,fun _ => false,small,positives_nodup _,?_⟩,
-          ⟨I,fun _ => true,small,positives_nodup _,?_⟩⟩
+  refine ⟨I,small,I,I,fun _ => false,fun _ => true,fun _ hi => hi,fun _ hi => hi,
+          ⟨positives_nodup _,?_⟩,⟨positives_nodup _,?_⟩⟩
   · intro x hx
     cases he : f x with
     | false => rfl
@@ -122,5 +122,9 @@ theorem KLaws.small_certificates {n} {f : Op n} (h : KLaws (Wins f))
     have win := h.monotone (X := allR) (Y := support x) (fun i => ⟨fun hi _ =>
       hx i ((mem_positives _ _).mpr hi),fun _ _ => True.intro⟩) h.full
     simpa [Wins] using win
+
+theorem KLaws.small_certificates {n} {f : Op n} (h : KLaws (Wins f))
+    {s} (small : (positives (Wins f)).length ≤ s) : TwoCerts f s :=
+  (h.small_shared_certificates small).twoCerts
 
 end Paper1Lean

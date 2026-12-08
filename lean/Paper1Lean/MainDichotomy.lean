@@ -43,7 +43,7 @@ private theorem positive_blocks {T} {allowed} (cnf : Weak3CNF T) (yes : FiniteTe
 theorem orientation_certificates {T : Template} (cnf : Weak3CNF T) {h n} {f : Op n}
     (hom : Hom T.strong T.weak (swap h)) (absent : ∀ w : Test, ¬OrientedPol T h w.arity w.op)
     (oriented : OrientedPol T h n f) (idem : Idempotent f) :
-    TwoCerts f 6 ∧ (Folded f → TwoCerts f 2) := by
+    SharedCerts f 5 ∧ (Folded f → TwoCerts f 2) := by
   obtain ⟨R,b,inc,common,fails⟩ := failure_clause cnf hom (by decide : 0 < 5) (absent .alternating)
   have pattern := failed_five_gives_pattern inc fails
   have pres := common n f oriented
@@ -54,7 +54,7 @@ theorem orientation_certificates {T : Template} (cnf : Weak3CNF T) {h n} {f : Op
   · have signed := normalize_preservation law (dual_preservation pres)
     rw [dual_normalized] at signed
     obtain ⟨r,base,positive⟩ := restrict_to_pattern pattern signed
-    refine ⟨twoCerts_dual (five_masks_certificates law base positive),fun fold => ?_⟩
+    refine ⟨sharedCerts_dual (five_masks_certificates law base positive),fun fold => ?_⟩
     have fd : Folded (dualOp f) := by rw [dual_fold fold]; exact fold
     exact twoCerts_dual (folded_five_masks_certificates law fd base positive)
 
@@ -62,24 +62,24 @@ theorem orientation_certificates {T : Template} (cnf : Weak3CNF T) {h n} {f : Op
 or its simultaneous input/output complement. -/
 theorem negative_certificate {T : Template} (cnf : Weak3CNF T) (noC : ¬ConstantBranch T)
     (noW : ¬FiniteTestBranch T (fun _ => True)) {n} {f : Op n} (hf : Pol T n f) :
-    TwoCerts f 6 ∧ (Folded f → TwoCerts f 2) := by
+    SharedCerts f 5 ∧ (Folded f → TwoCerts f 2) := by
   obtain ⟨h,hom,oriented,idem⟩ := normalize_pol hf (fun b hb => noC ⟨b,hb⟩)
   have absent (w : Test) : ¬OrientedPol T h w.arity w.op := fun hw => noW ⟨h,hom,w,True.intro,hw⟩
   have both := orientation_certificates cnf hom absent oriented idem
-  exact ⟨twoCerts_swap h both.1,fun fold => twoCerts_swap h (both.2 (folded_swap h fold))⟩
+  exact ⟨sharedCerts_swap h both.1,fun fold => twoCerts_swap h (both.2 (folded_swap h fold))⟩
 
 theorem weak3cnf_combinatorial_dichotomy (T : Template) (cnf : Weak3CNF T) :
     ConstantBranch T ∨
     (FiniteTestBranch T (fun _ => True) ∧ HasBlocks T) ∨
-    ((∀ n f, Pol T n f → HasCert f false 6 ∧ HasCert f true 6) ∧
-      HasInjectiveChoice (Pol T) 11) := by
+    ((∀ n f, Pol T n f → HasCert f false 5 ∧ HasCert f true 5) ∧
+      HasInjectiveChoice (Pol T) 5) := by
   classical
   by_cases constant : ConstantBranch T
   · exact Or.inl constant
   by_cases yes : FiniteTestBranch T (fun _ => True)
   · exact Or.inr (Or.inl ⟨yes,positive_blocks cnf yes⟩)
   have hard n f (hf : Pol T n f) := (negative_certificate cnf constant yes hf).1
-  exact Or.inr (Or.inr ⟨hard,two_sided_certs_give_injective_choice hard⟩)
+  exact Or.inr (Or.inr ⟨fun n f hf => (hard n f hf).twoCerts,marks_suffice hard⟩)
 
 theorem folded_weak3cnf_combinatorial_dichotomy (T : Template) (cnf : Weak3CNF T)
     (fold : FoldedTemplate T) :

@@ -1,21 +1,7 @@
 \section{Formal verification and finite calculations}\label{sec:verify}
 
-The supplement uses standalone Lean 4.33.1 with its standard library. The predicate \name{Preserves} quantifies over matrices of strong rows and tests the coordinatewise output against the weak relation. The predicate \name{HasCert} quantifies over assignments on distinct coordinates and all their completions. The following theorems use these definitions.
+The supplement's \name{weak3cnf_combinatorial_dichotomy} quantifies over every positive arity and every matrix-preserving operation of the original template. It gives the constant, common-test/block-symmetry and two-certificate branches of Theorem~\ref{thm:main}, including the five-mark injective choice. The certificate predicates quantify over every completion of a partial assignment. The folded theorem gives two marks. The NAND proof identifies the unique controlling coordinate for its chosen pair and carries both certificates on four coordinates. The eight-input and folded examples prove the two lower bounds against these same semantic definitions.
 
-\begin{itemize}
-\item \name{weak3cnf_combinatorial_dichotomy} proves the disjunction of a constant homomorphism, a common oriented test with symmetric blocks of sizes $(t+1,t)$ for every $t>0$, or two size-six certificates for every polymorphism and \name{HasInjectiveChoice} with bound 11. Injectivity is required on the chosen marks. In the folded case the statement is
-\[
-  \name{folded_weak3cnf_combinatorial_dichotomy}.
-\]
-It gives the three folded tests and a bound of two for both certificates and marks.
-\item \name{folded_orientation_certificates} requires folding only of the operation under consideration. In \name{large_nand_certificates} the exported conclusion gives two distinct positive coordinates, a unique controlling coordinate for that pair, a zero certificate of size at most four and a one certificate of size at most three.
-\item \name{control_bit_sharpness} proves semantic preservation and failure of every one-coordinate certificate for the folded control operation. \name{three_xor_gadgets} proves the two exact-arity Boolean identities in Section~\ref{sec:logic}. The finite count \name{sixty_nonempty_planes} and the semantic equivalence \name{positive_supporting_plane_iff} establish the positive-plane calculation in Lemma~\ref{lem:planes}.
-\end{itemize}
+The two census theorems evaluate packed tables of attainable outputs. Lean proves the equalities used in the census arithmetic. Python compares all $7\cdot256$ packed image bytes with direct matrix evaluation, providing the link to semantic preservation for these tables. The scripts also enumerate the two-block tables of Corollary~\ref{cor:block} and check the exact certificate minima of the eight-input operation.
 
-These results are proved directly with the underlying definitions. The two census statements have a different interface. The kernel evaluates \name{single_relation_ternary_census} and \name{four_atom_census} on \name{imageTables}, a bitwise subset zeta transform of attainable output masks. It proves that the computed packed tables equal the explicit constants used in the arithmetic. An independent Python check enumerates matrices and compares \emph{every} image byte for all seven operations and all 256 strong masks against these constants. This last correspondence with semantic preservation is script-checked. The finite generator proofs establish coverage, while deletion of rows in the independent enumeration also checks minimality.
-
-The 26 Lean modules comprise 3,065 lines and 206 named theorems, 136 public. All public theorems have printed axiom sets contained in
-\[
- \{\name{propext},\ \name{Classical.choice},\ \name{Quot.sound}\}.
-\]
-The development uses no Mathlib, proof placeholders, custom axioms or native decision procedures. Each module is replayed by \name{leanchecker -v}. The BLP+AIP algorithm, the injective layered hardness theorem and the counting-logic lower bound enter through the published results cited above. The first-order interpretations, Datalog programs and FPC expressibility arguments are given in Section~\ref{sec:logic}, which also uses the published bounded-width and rational-LP theorems. These logical and complexity-theoretic conclusions are separate from the kernel's combinatorial dichotomy.
+Run \name{python3 -B verify_all.py --mode full} to reproduce the finite calculations, the independent C++ enumeration, and the standalone Lean 4.35.0 build. The axiom audit covers every public theorem and \name{leanchecker -v} replays each project module. The kernel results concern polymorphisms, certificates and finite arithmetic. Polynomial-time solvability and hardness use the published BLP+AIP and injective layered theorems. Section~\ref{sec:logic} gives the logical programs and interpretations and invokes the published width, rational linear programming and counting-logic results.

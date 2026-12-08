@@ -10,8 +10,8 @@ example (T : Template) (weak : Weak3CNF T) :
     ((∃ h : Bool, Hom T.strong T.weak (swap h) ∧
       ∃ w : Test, OrientedPol T h w.arity w.op) ∧
       ∀ t, 0 < t → ∃ f : Op (t+1+t), Pol T _ f ∧ BlockSymmetric t f) ∨
-    ((∀ n f, Pol T n f → HasCert f false 6 ∧ HasCert f true 6) ∧
-      HasInjectiveChoice (Pol T) 11) := by
+    ((∀ n f, Pol T n f → HasCert f false 5 ∧ HasCert f true 5) ∧
+      HasInjectiveChoice (Pol T) 5) := by
   rcases weak3cnf_combinatorial_dichotomy T weak with c|⟨⟨h,hom,w,_,hw⟩,blocks⟩|hard
   · exact Or.inl c
   · exact Or.inr (Or.inl ⟨⟨h,hom,w,hw⟩,blocks⟩)
@@ -27,8 +27,26 @@ example (T : Template) (weak : Weak3CNF T) (fold : ∀ n f, Pol T n f → Folded
   folded_weak3cnf_combinatorial_dichotomy T weak fold
 
 example {n} (f : Op n) (k : KLaws (Wins f)) (mask : Preserves f (cubeRel 106) positiveOR)
-    (many : 7 ≤ (positives (Wins f)).length) :
+    (many : 6 ≤ (positives (Wins f)).length) :
     ∃ a b j, a ≠ b ∧ PairControls f a b j ∧ (∀ j', PairControls f a b j' → j' = j) ∧
-      (∃ z az, z.length ≤ 4 ∧ Certifies f z az false) ∧
-      (∃ o ao, o.length ≤ 3 ∧ Certifies f o ao true) :=
+      ∃ M : List (Fin n), M.length ≤ 4 ∧ Certifies f M (fun i => decide (i = j)) false ∧
+        ∃ B b, B.length ≤ 3 ∧ (∀ i ∈ B, i ∈ M) ∧ Certifies f B b true :=
   large_nand_certificates k (nand_law_of_mask106 mask) many
+
+namespace Paper1Lean
+
+/-- A test-negative weak-width-three template realizes both certificate minima. -/
+theorem fiveThree_sharpness :
+    Weak3CNF unfoldedHardTemplate ∧ ¬ConstantBranch unfoldedHardTemplate ∧
+    ¬FiniteTestBranch unfoldedHardTemplate (fun _ => True) ∧
+    Pol unfoldedHardTemplate 8 fiveThreeOp ∧
+    (¬HasCert fiveThreeOp false 4 ∧ HasCert fiveThreeOp false 5) ∧
+    (¬HasCert fiveThreeOp true 3 ∧ HasCert fiveThreeOp true 4) ∧
+    (∀ M : List (Fin 8),
+      (∃ A a, (∀ i ∈ A, i ∈ M) ∧ Certifies fiveThreeOp A a false) →
+      (∃ B b, (∀ i ∈ B, i ∈ M) ∧ Certifies fiveThreeOp B b true) → 5 ≤ M.length) :=
+  ⟨unfoldedHardTemplate_weak,unfoldedHardTemplate_no_constant,unfoldedHardTemplate_no_tests,
+   fiveThree_pol,⟨fiveThree_no_zero_four,fiveThree_zero_five⟩,
+   ⟨fiveThree_no_one_three,fiveThree_one_four⟩,fiveThree_shared_lower⟩
+
+end Paper1Lean

@@ -1,7 +1,6 @@
 import Std
 
-/- The finite negative-coordinate argument in the NAND case. The four slices
-   come from three disjoint positive pairs A, B, C and the union A ∪ B. -/
+/- The finite negative-coordinate argument in the NAND case. The three slices partition all positive coordinates. -/
 namespace BooleanPromise
 
 abbrev Region (ι : Type) := ι → Prop
@@ -24,11 +23,11 @@ theorem coherent {ι : Type} {g h : Region ι → Prop}
   grind
 
 theorem controlled {ι : Type} (coords : List ι) (exhaust : ∀ i, i ∈ coords)
-    (a b c u : Region ι → Prop)
-    (ca : Covers a) (cb : Covers b) (cc : Covers c) (cu : Covers u)
-    (ab : Opposed a b) (ac : Opposed a c) (uc : Opposed u c)
+    (a b c : Region ι → Prop)
+    (ca : Covers a) (cb : Covers b) (cc : Covers c)
+    (ab : Opposed a b) (ac : Opposed a c)
     (empty : a (fun _ => False)) (down : Down a)
-    (join : ∀ s t, Separate s t → a s → b t → u (union s t)) :
+    (partition : ∀ s t, Separate s t → a s → b t → ¬c (compl (union s t))) :
     ∃ j, ∀ s, a s ↔ ¬s j := by
   classical
   have add (s t : Region ι) (hs : a s) (ht : a t) : a (union s t) := by
@@ -40,9 +39,9 @@ theorem controlled {ι : Type} (coords : List ι) (exhaust : ∀ i, i ∈ coords
       apply propext
       change ((s i ∧ ¬t i) ∨ t i) ↔ (s i ∨ t i)
       grind
-    have h := join s' t sep hsmall ((coherent ca cb ab t).1.mp ht)
+    have h := partition s' t sep hsmall ((coherent ca cb ab t).1.mp ht)
     rw [eqU] at h
-    exact (coherent ca cc ac _).1.mpr ((coherent cu cc uc _).1.mp h)
+    exact (coherent ca cb ab _).2.mpr (fun win => h ((coherent ca cc ac _).1.mp win))
   have whole : ¬a (fun _ => True) := by
     have h := (coherent ca cb ab (fun _ => False)).2.mp empty
     have e : compl (fun _ : ι => False) = (fun _ => True) := by
@@ -82,22 +81,20 @@ theorem controlled {ι : Type} (coords : List ι) (exhaust : ∀ i, i ∈ coords
     change i = j at heq
     exact hsj (heq ▸ hi)
 
-abbrev Mask := BitVec 7
+abbrev Mask := BitVec 6
 abbrev Game (ι : Type) := Mask → Region ι → Prop
 def emptyR {ι : Type} : Region ι := fun _ => False
 def allR {ι : Type} : Region ι := fun _ => True
 def meet {ι : Type} (s t : Region ι) : Region ι := fun i => s i ∧ t i
 
-/- Partition the positive coordinates into seven nonempty groups, with the
-   first six singletons. These are direct translations of the properties
+/- Partition the positive coordinates into six nonempty groups, with the
+   first five singletons. These are direct translations of the properties
    proved for K, and of the four allowed NAND rows. -/
 structure NandGame {ι : Type} (w : Game ι) : Prop where
   positive : ∀ p, p ≠ 0 → w p emptyR
   decreasing : ∀ p, Down (w p)
   partition : ∀ p q s t, p &&& q = 0 → Separate s t → w p s → w q t →
     ¬w (~~~(p ||| q)) (compl (union s t))
-  unionWin : ∀ p q s t, p &&& q = 0 → Separate s t → w p s → w q t →
-    w (p ||| q) (union s t)
   nand : ∀ p q s t, w p s ∨ w q t ∨ w (~~~(p &&& q)) (compl (meet s t))
 
 private theorem nandCover {ι : Type} {w : Game ι} (hw : NandGame w)
@@ -146,17 +143,15 @@ private theorem partitionOpposed {ι : Type} {w : Game ι} (hw : NandGame w)
 theorem nand_pair_control {ι : Type} (coords : List ι) (allCoords : ∀ i, i ∈ coords)
     {w : Game ι} (hw : NandGame w) :
     ∃ j, ∀ s, w 3 s ↔ ¬s j := by
-  apply controlled coords allCoords (w 3) (w 12) (w 48) (w 15)
+  apply controlled coords allCoords (w 3) (w 12) (w 48)
   · exact nandCover hw 1 2 (by decide) (by decide) (by decide)
   · exact nandCover hw 4 8 (by decide) (by decide) (by decide)
   · exact nandCover hw 16 32 (by decide) (by decide) (by decide)
-  · exact nandCover hw 3 12 (by decide) (by decide) (by decide)
   · exact partitionOpposed hw 3 12 (by decide) (by decide)
   · exact partitionOpposed hw 3 48 (by decide) (by decide)
-  · exact partitionOpposed hw 15 48 (by decide) (by decide)
   · exact hw.positive 3 (by decide)
   · exact hw.decreasing 3
-  · exact fun s t h => hw.unionWin 3 12 s t (by decide) h
+  · exact fun s t h => hw.partition 3 12 s t (by decide) h
 
 #print axioms coherent
 #print axioms controlled

@@ -46,6 +46,7 @@ def tables(k):
 
 def main():
     expected = ((3, 2, 2, 2, 3, 3), (4, 1, 1, 1, 2, 3), (3, 0, 0, 0, 0, 0))
+    pinned_232 = {}
     print("blocks  K  14  134  152  106  232")
     for k, want in enumerate(expected, 1):
         base = tables(k)
@@ -56,8 +57,12 @@ def main():
                                   for ones, zeros in conditions) for t in base))
         assert tuple(counts) == want, counts
         print(f"({k},{k+1})", *counts)
+        pinned_232[k] = counts[1 + MASKS.index(232)]
         if k == 3:
             assert sorted(base) == [0x88CEE, 0x8CCEE, 0xF7310]
+
+    assert (pinned_232[2], pinned_232[3]) == (3, 0)
+    print("Pinned K + (232,0): three (2,3) tables and no (3,4) table.")
 
 
 if __name__ == "__main__":

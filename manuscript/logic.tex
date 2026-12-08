@@ -1,6 +1,7 @@
+\Needspace{14\baselineskip}
 \section{Descriptive complexity on unordered instances}\label{sec:logic}
 
-A Datalog program for bounded-width refutation must refute NO instances and stay sound on YES instances. FPC denotes fixed-point logic with counting, and $\mathrm{FPR}(\{2\})$ adds rank over $\F$. A decision sentence separates the two sides of the promise.
+A Datalog program for bounded-width refutation must refute NO instances and stay sound on YES instances. FPC denotes fixed-point logic with counting, and $\mathrm{FPR}(\{2\})$ adds rank over $\F$. A decision sentence separates the two sides of the promise. Write $n$ for the size of the input universe.
 
 \begin{theorem}\label{thm:logic}
 On the positive branch of Theorem~\ref{thm:main}, apply the following rows in order. Each required set of operations must work in one admissible orientation.
@@ -8,31 +9,65 @@ On the positive branch of Theorem~\ref{thm:main}, apply the following rows in or
 \begin{tabular}{ll}\toprule
 Condition & Least of the three levels\\\midrule
 Constant, or one of $A_3,O_3,M_3$, or both $P_3,T_5$ & Datalog\\
-One of $L,H,T_5$ & FPC, outside Datalog\\
+One of $L,H,T_5$ & FPC, outside $o(n)$-width\\
 $P_3$ & $\mathrm{FPR}(\{2\})$, outside FPC\\\bottomrule
 \end{tabular}
 \end{center}
 \end{theorem}
 
 \paragraph{The Datalog upper bounds.}
-For constants use the empty-strong-occurrence test. Horn and dual-Horn sandwiches have forward-chaining refutations. Bijunctive sandwiches admit the usual reachability test for contradictory implications among signed variables. Each has a Datalog program on a fixed signature.
+The rules can read the original instance directly. General first-order interpretations need not preserve Datalog under pullback. For each fixed symbol $R$ and clause scope $J$, introduce the rule
+\[
+             P_{R,J}(\bar x_J)\ \leftarrow\ R(\bar x).
+\]
+Keep the actual arity of a short clause. Distinct clauses on one scope may use separate predicate names. A symbol with empty strong side gives $\bot\leftarrow R(\bar x)$, also for nullaries. For a constant this test suffices. For meet and join, guard the usual Horn or dual-Horn propagation rules of the fixed sandwich by the projected fact. For majority use the unary and binary exclusions of the bijunctive sandwich, with implication reachability as below.
 
 Suppose $P_3$ and $T_5$ both survive. Enforce unary arc consistency on the strong local tables, respecting repeated variables within each occurrence. Reject upon an empty table or domain. From the remaining tables keep all unary and binary projections, and test the resulting 2-SAT instance. Any strong solution survives both steps. For the converse direction take any solution $z$ of the binary instance. Keep its singleton-domain variables fixed and flip every other variable once, globally.
 
 Suppose the resulting assignment violates a clause, and normalize each literal to zero at the forbidden tuple. Fixed positions have normalized value zero in every remaining strong row. All free positions of the unflipped $z$ have normalized value one. Every pair of these ones has local support. With at most two free positions they are therefore jointly supported (use unary support for a singleton). With three, if $111$ is missing, pair support requires $110,101,011$, whose parity gives the forbidden $000$. Hence a remaining row realizes one at all free positions. By Lemma~\ref{lem:planes} its positive supporting equation has value $c$ equal to the sum of all weights on free positions. Equality on \emph{every} remaining row forces each positively weighted free position to be one throughout. There is at least one such position since $c>0$, contradicting its two surviving values. With no free position every local row would instead have weight zero. Thus the global flip is weakly satisfying.
 
-For example, with both pins and disequality in the template, use one exact-one-to-$\OR_3$ atom on three free variables. It admits parity and $T_5$. The solution $000$ of its binary projections violates the weak clause, but the flip gives $111$, which satisfies it. Pins used on separate variables stay fixed. To detect failure, Datalog can mark unsupported values by exhausting a fixed list of local supports, derive a forbidden pair when all its local witnesses have been eliminated, and close the resulting implications transitively. Equality of repeated positions is enforced by rules for coincident variables. The signs of the implications can be encoded by separate predicates. No ordering or choice of a solution is needed.
+For example, with both pins and disequality in the template, use one exact-one-to-$\OR_3$ atom on three free variables. It admits parity and $T_5$. The solution $000$ of its binary projections violates the weak clause, but the flip gives $111$, which satisfies it. Pins used on separate variables stay fixed.
+
+Here are the positive rules implementing the two steps. Fix a projected symbol $P$ with strong table $U$. For $t\in U$ let $E_t(\bar x)$ mean that this tuple is excluded at $P(\bar x)$, and let $F_a(x)$ mean that $x=a$ is forbidden. For each position $i$, and each pair $i,j$ with $t_i\ne t_j$, respectively, use
+\[
+\begin{aligned}
+ E_t(\bar x)&\leftarrow P(\bar x), F_{t_i}(x_i),\\
+ E_t(\bar x)&\leftarrow P(\bar x), x_i=x_j .
+\end{aligned}
+\]
+The equality in the second rule is implemented by repeating the variable in those positions. For each position and each pair of distinct positions add the rules
+\[
+\begin{aligned}
+ F_a(x_i)&\leftarrow P(\bar x),\ \bigwedge_{t\in U:\ t_i=a} E_t(\bar x),\\
+ B_{ab}(x_i,x_j)&\leftarrow P(\bar x),\ \bigwedge_{t\in U:\ (t_i,t_j)=(a,b)} E_t(\bar x).
+\end{aligned}
+\]
+An empty conjunction leaves just the guard. Exhausting all $t\in U$ gives $\bot$.
+
+\Needspace{6\baselineskip}
+Write $I_{ab}(x,y)$ for the implication $x=a\Rightarrow y=b$ and $\bar a=1-a$. Close implications by the rules
+\[
+\begin{aligned}
+ I_{a\bar b}(x,y)&\leftarrow B_{ab}(x,y),&
+ I_{b\bar a}(y,x)&\leftarrow B_{ab}(x,y),\\
+ I_{a\bar a}(x,x)&\leftarrow F_a(x),&
+ I_{ac}(x,z)&\leftarrow I_{ab}(x,y), I_{bc}(y,z),\\
+ F_a(x)&\leftarrow I_{a\bar a}(x,x),&
+ \bot&\leftarrow F_0(x), F_1(x).
+\end{aligned}
+\]
+The Boolean subscripts index finitely many predicates and rules. Every exclusion is sound on strong solutions. At saturation without contradiction, the implication graph admits a satisfying assignment by the 2-SAT criterion, and the local supports used in the flip argument survive.
 
 \paragraph{Thresholds at one and two thirds.}
 For $\theta=1/3$ or $2/3$ take the rational local-marginal polytope of the strong instance. Use a probability distribution on the allowed strong rows of each occurrence and a common marginal $p_v$ for each variable $v$. Reject if the polytope is empty or some $p_v$ is identically $\theta$. A strong Boolean assignment passes. Otherwise a single rational feasible point avoids all ties: in the affine hull none of the tie hyperplanes is the whole hull, and their finite union cannot cover the relative interior. Rational points are dense there. Rounding at $\theta$ yields a weak assignment by the convex-hull argument in Lemma~\ref{lem:thirds}. Testing feasibility and comparing the minimum and maximum of each marginal to $\theta$ are rational linear-programming operations definable in FPC on unordered indices~\cite{adh}. The decision requires only the answers to these tests.
 
 \paragraph{Alternating threshold.}
-For each projected clause fix a supporting equation $w\cdot d=c>0$ given by Lemma~\ref{lem:planes}. Undo the literal changes by substituting $x_v$ or $1-x_v$. Let $V$ be the joint rational affine solution space of \emph{all} these equations. Accept if $V$ is nonempty and every coordinate constant on $V$ is Boolean. A strong solution passes. Write $V=x^0+U$. For each varying coordinate, the directions in $U$ vanishing there form a proper hyperplane. A finite union of such hyperplanes cannot cover a rational vector space. Choose a direction outside their union. For sufficiently large $t$, each coordinate of $x^0+tu$ is at most zero or at least one. Round the former to zero and the latter to one. At a forbidden output all its normalized literal values before rounding would be nonpositive. This contradicts $w\ge0$ and $c>0$. If all coordinates are fixed, use $u=0$. Empty strong occurrences have already been handled.
+For each symbol and clause index, choose a supporting equation $w\cdot d=c>0$ once from the fixed template by Lemma~\ref{lem:planes}. Every occurrence uses that equation, independently of the input instance. Undo the literal changes by substituting $x_v$ or $1-x_v$. Let $V$ be the joint rational affine solution space of \emph{all} these equations. Accept if $V$ is nonempty and every coordinate constant on $V$ is Boolean. A strong solution passes. Write $V=x^0+U$. For each varying coordinate, the directions in $U$ vanishing there form a proper hyperplane. A finite union of such hyperplanes cannot cover a rational vector space. Choose a direction outside their union. For sufficiently large $t$, each coordinate of $x^0+tu$ is at most zero or at least one. Round the former to zero and the latter to one. At a forbidden output all its normalized literal values before rounding would be nonpositive. This contradicts $w\ge0$ and $c>0$. If all coordinates are fixed, use $u=0$. Empty strong occurrences have already been handled.
 
 For example, one clause forbids $000$ on exact-one strong rows and gives $x+y+z=1$. Another forbids $111$ on rows with $x\ne y$ and gives $(1-x)+(1-y)=1$. Their shared equations force $z=0$, while $x+y=1$ still permits $(-1,2,0)$. Rounding gives $010$, which satisfies both clauses. On a repeated triple $(v,v,v)$, exact-one against $\NAE$ gives $3v=1$. The only point fails the fixed-coordinate test. In general each varying coordinate ranges over all of $\Q$, so the fixed-coordinate test is equivalent to feasibility of $V\cap\{x_v=0\}$ or $V\cap\{x_v=1\}$ for every $v$. This is an FPC test by~\cite{adh}.
 
 \paragraph{When bounded width fails.}
-Atserias and Dalmau~\cite[Corollary 2 in the full version]{ad} show that bounded width for a finite promise template gives a weak near-unanimity polymorphism of every arity $m\ge3$. In arity three the identities $g(y,x,x)=g(x,y,x)=g(x,x,y)$ force symmetry on both Boolean middle weight levels. Without a constant diagonal, normalization gives one of the four symmetric idempotent ternary tables $A_3,O_3,M_3,P_3$. To exclude Datalog in the second row of Theorem~\ref{thm:logic}, it remains to see why a surviving parity there would already have qualified in the first row.
+Atserias and Dalmau~\cite[Corollary 2 in the full version]{ad} show that even sublinear consistency width $o(n)$ for a finite promise template gives a weak near-unanimity polymorphism of every arity $m\ge3$. In arity three the identities $g(y,x,x)=g(x,y,x)=g(x,x,y)$ force symmetry on both Boolean middle weight levels. Without a constant diagonal, normalization gives one of the four symmetric idempotent ternary tables $A_3,O_3,M_3,P_3$. To exclude both $o(n)$-width consistency and Datalog in the second row of Theorem~\ref{thm:logic}, it remains to see why a surviving parity there would already have qualified in the first row.
 
 \paragraph{Isolation of parity.}
 Suppose the first row fails and parity survives in some orientation. Then $T_5$ fails there. Of the five masks, only 134 is compatible with $P_3$. In each other mask three distinct rows sum to $000$ over $\F$. Parity is folded, so the XOR normalization of the clause is exact. Mask 134 contains $111$, giving a projected strong row complementary to the forbidden pattern. This rules out the opposite diagonal, since an original strong extension maps under that opposite diagonal to a weak clause violation.
@@ -41,12 +76,12 @@ Take one minimal witness each for $A_3,O_3,M_3$ from Lemma~\ref{lem:cover}. Inte
 \[
             \{\mathtt{8E,96,AA,B2,CC,D4,F0}\}.
 \]
-In particular neither $L$ nor $H$ occurs. Intersecting with the signed atom removes $\mathtt{8E,B2,D4}$. Each check uses the same triple-of-rows test as Lemma~\ref{lem:cover}. This proves that parity cannot coexist with a second-row witness after the first row fails, in any diagonal.
+In particular neither $L$ nor $H$ occurs. Intersecting with the signed atom removes $\mathtt{8E,B2,D4}$. Each check uses the same triple-of-rows test as Lemma~\ref{lem:cover}. Thus no diagonal in the second row admits parity. That row has no ternary weak near-unanimity polymorphism, excluding even sublinear width.
 
 Now take any normalized polymorphism $f$. For disjoint $X,Y$, its ternary minor on the three parts $X,Y,(X\cup Y)^c$ is linear over $\F$. Consequently $f(X\cup Y)=f(X)\xor f(Y)$. Singleton induction expresses $f$ as an odd linear form, oddness following from idempotence. Conversely all odd sums preserve the template by the affine-hull sandwich of Section~\ref{sec:positive}. We have identified the entire oriented minion.
 
 \paragraph{Binary rank is necessary and sufficient.}
-The affine sandwich yields the upper bound by comparing the ranks of the coefficient and augmented matrices over $\F$. Fixed local equations define these matrices, using multiplicities modulo two at repeated variables. For the lower bound use the two ternary equations with right-hand sides zero and one. Atserias--Bulatov--Dawar~\cite[Definition 1 and Theorem 4]{abd} include equations of arities one through three. Over $\F$ the fixed gadgets
+The affine sandwich yields the upper bound by comparing the ranks of the coefficient and augmented matrices over $\F$. Fixed local equations define these matrices, using multiplicities modulo two at repeated variables. For the lower bound use the two ternary equations with right-hand sides zero and one. In the ICALP version, Atserias--Bulatov--Dawar~\cite[Definition 1 and Theorem 4]{abd} include equations of arities one through three (see also the journal version~\cite{abdj}). Over $\F$ the fixed gadgets
 \begin{align*}
  x=b &\quad\Longleftrightarrow\quad x+x+x=b,\\
  x+y=b &\quad\Longleftrightarrow\quad
@@ -54,6 +89,6 @@ The affine sandwich yields the upper bound by comparing the ranks of the coeffic
 \end{align*}
 use only the two ternary relations. Take $o$ fresh per occurrence, also when the terminals coincide. This brings their counting-infinitary-logic lower bound to the exact ternary vocabulary.
 
-For each right-hand side let $E$ be its four satisfying triples. Make a gadget on the 16 elements of $D^E$ with all the relation facts of $A^E$, and designate the three column vectors of the rows of $E$ as terminals. For a satisfying row, evaluation at that row extends its terminal assignment to a strong solution. A weak solution of the diagram is a polymorphism $A^E\to B$. After the one fixed output normalization it is an odd sum of input coordinates, hence the terminal triple is an odd sum of rows of $E$ and satisfies the original equation. This is the same normalization at every gadget. Share terminals at common or repeated variables and give each occurrence its own interiors. The three column vectors are distinct within each gadget. Fixed tags for vertices and copies indexed by the relation symbol and occurrence tuple define this replacement by a finite-copy first-order interpretation on unordered structures. It carries satisfiable systems to strong YES instances, and any weak solution decodes to a satisfying assignment. An FPC separator would therefore decide ternary XOR in FPC, contrary to~\cite{abd}. This proves Theorem~\ref{thm:logic}.
+We use the fixed-power indicator construction~\cite{bbko}. For each right-hand side let $E$ be its four satisfying triples. Make a gadget on the 16 elements of $D^E$ with all the relation facts of $A^E$, and designate the three column vectors of the rows of $E$ as terminals. For a satisfying row, evaluation at that row extends its terminal assignment to a strong solution. A weak solution of the diagram is a polymorphism $A^E\to B$. After the one fixed output normalization it is an odd sum of input coordinates, hence the terminal triple is an odd sum of rows of $E$ and satisfies the original equation. This is the same normalization at every gadget. Share terminals at common or repeated variables and give each occurrence its own interiors. The three column vectors are distinct within each gadget. Fixed tags for vertices and copies indexed by the relation symbol and occurrence tuple define this replacement by a finite-copy first-order interpretation on unordered structures. It carries satisfiable systems to strong YES instances, and any weak solution decodes to a satisfying assignment. An FPC separator would therefore decide ternary XOR in FPC, contrary to~\cite{abd}. This proves Theorem~\ref{thm:logic}.
 
 For a strict promise example let $O=\{001,010,100,111\}$ be odd parity, impose $O\to\OR_3$ and retain crisp disequality. Disequality rules out constants and enforces folding. The row $111$ rules out negation. The singleton rows defeat majority, and $001+010-111$ with a cancelling pair defeats $T_5$. Ternary parity survives, so the least level here is binary rank logic. With the pair $O\to\OR_3$ alone the constant-one homomorphism would already decide the promise.

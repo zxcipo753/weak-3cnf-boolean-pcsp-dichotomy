@@ -5,32 +5,32 @@ open BooleanPromise
 
 def NandLaw {n} (W : SetN n → Prop) := ∀ X Y, W X ∨ W Y ∨ W (compl (meet X Y))
 
-private def label {n} (u : Fin 7 → Fin n) (i : Fin n) : Fin 7 :=
+private def label {n} (u : Fin 6 → Fin n) (i : Fin n) : Fin 6 :=
   if i = u 0 then 0 else if i = u 1 then 1 else if i = u 2 then 2 else
-  if i = u 3 then 3 else if i = u 4 then 4 else if i = u 5 then 5 else 6
+  if i = u 3 then 3 else if i = u 4 then 4 else 5
 
-private theorem label_pick {n} {u : Fin 7 → Fin n} (inj : ∀ i j, u i = u j ↔ i = j)
-    (k : Fin 7) : label u (u k) = k := by
+private theorem label_pick {n} {u : Fin 6 → Fin n} (inj : ∀ i j, u i = u j ↔ i = j)
+    (k : Fin 6) : label u (u k) = k := by
   simp only [label,inj]
-  exact (by decide : ∀ k : Fin 7, (if k = 0 then 0 else if k = 1 then 1 else
-    if k = 2 then 2 else if k = 3 then 3 else if k = 4 then 4 else if k = 5 then 5 else 6) = k) k
+  exact (by decide : ∀ k : Fin 6, (if k = 0 then 0 else if k = 1 then 1 else
+    if k = 2 then 2 else if k = 3 then 3 else if k = 4 then 4 else 5) = k) k
 
-private theorem first_pair {n} (u : Fin 7 → Fin n) (i : Fin n) :
+private theorem first_pair {n} (u : Fin 6 → Fin n) (i : Fin n) :
     (3 : Mask).getLsbD (label u i).val = true ↔ i = u 0 ∨ i = u 1 := by
-  have bits : ∀ a b c d e f : Bool,
-      let k : Fin 7 := if a then 0 else if b then 1 else if c then 2 else
-        if d then 3 else if e then 4 else if f then 5 else 6
+  have bits : ∀ a b c d e : Bool,
+      let k : Fin 6 := if a then 0 else if b then 1 else if c then 2 else
+        if d then 3 else if e then 4 else 5
       (3 : Mask).getLsbD k.val = true ↔ a = true ∨ b = true := by decide
   simpa only [decide_eq_true_eq,label] using bits (decide (i = u 0)) (decide (i = u 1))
-    (decide (i = u 2)) (decide (i = u 3)) (decide (i = u 4)) (decide (i = u 5))
+    (decide (i = u 2)) (decide (i = u 3)) (decide (i = u 4))
 
-noncomputable def sliceSet {n} (W : SetN n → Prop) (u : Fin 7 → Fin n)
+noncomputable def sliceSet {n} (W : SetN n → Prop) (u : Fin 6 → Fin n)
     (p : Mask) (s : SetN n) : SetN n := by
   classical
   exact fun i => if W (single i) then p.getLsbD (label u i).val = true else s i
 
 private theorem slice_game {n W} (h : @KLaws n W) (nand : NandLaw W)
-    (u : Fin 7 → Fin n) (pos : ∀ k, W (single (u k)))
+    (u : Fin 6 → Fin n) (pos : ∀ k, W (single (u k)))
     (inj : ∀ i j, u i = u j ↔ i = j) :
     NandGame (fun p s => W (sliceSet W u p s)) := by
   classical
@@ -58,7 +58,7 @@ private theorem slice_game {n W} (h : @KLaws n W) (nand : NandLaw W)
       apply Classical.byContradiction
       intro hn
       simp [sliceSet,hn,emptyR] at hi
-    · have bit (m : Mask) : m ≠ 0 → ∃ i : Fin 7, m.getLsbD i.val = true := by decide +revert
+    · have bit (m : Mask) : m ≠ 0 → ∃ i : Fin 6, m.getLsbD i.val = true := by decide +revert
       obtain ⟨i,hi⟩ := bit p hp
       exact ⟨u i,by simp [sliceSet,pos,label_pick inj,hi]⟩
   · intro p s t sub wt
@@ -68,9 +68,6 @@ private theorem slice_game {n W} (h : @KLaws n W) (nand : NandLaw W)
   · intro p q s t hp hs hx hy
     have hh := h.partition _ _ (sep p q s t hp hs) hx hy
     rwa [join,neg] at hh
-  · intro p q s t hp hs hx hy
-    have hh := h.mergeWin _ _ (sep p q s t hp hs) hx hy
-    rwa [join] at hh
   · intro p q s t
     have hh := nand (G p s) (G q t)
     rwa [inter,neg] at hh
@@ -79,21 +76,22 @@ def PairControls {n} (f : Op n) (a b j : Fin n) :=
   ∀ s : SetN n, Wins f (fun i => (i = a ∨ i = b) ∨ (¬Wins f (single i) ∧ s i)) ↔ ¬s j
 
 theorem large_nand_certificates {n} {f : Op n} (h : KLaws (Wins f)) (nand : NandLaw (Wins f))
-    (large : 7 ≤ (positives (Wins f)).length) :
+    (large : 6 ≤ (positives (Wins f)).length) :
     ∃ a b j : Fin n, a ≠ b ∧ PairControls f a b j ∧ (∀ k, PairControls f a b k → k = j) ∧
-      HasCert f false 4 ∧ HasCert f true 3 := by
+      ∃ M : List (Fin n), M.length ≤ 4 ∧ Certifies f M (fun i => decide (i = j)) false ∧
+        ∃ B b, B.length ≤ 3 ∧ (∀ i ∈ B, i ∈ M) ∧ Certifies f B b true := by
   classical
   let W := Wins f
   let I := positives W
-  let u := fun k : Fin 7 => I[k.val]'(by dsimp [I,W]; omega)
+  let u := fun k : Fin 6 => I[k.val]'(by dsimp [I,W]; omega)
   have pos (k) : W (single (u k)) := (mem_positives _ _).mp (List.getElem_mem _)
-  have inj (i j) : u i = u j ↔ i = j := (List.getElem_inj (positives_nodup W)).trans Fin.ext_iff.symm
+  have inj (i j) : u i = u j ↔ i = j := (List.Nodup.getElem_inj (positives_nodup W)).trans Fin.ext_iff.symm
   obtain ⟨j,hj⟩ := nand_pair_control (List.finRange n) List.mem_finRange (slice_game h nand u pos inj)
   change ∀ s, W (sliceSet W u 3 s) ↔ ¬s j at hj
   have pair (s : SetN n) : sliceSet W u 3 s = (fun i => (i = u 0 ∨ i = u 1) ∨ (¬W (single i) ∧ s i)) :=
     set_ext fun i => by
       by_cases hi : W (single i)
-      · simp only [sliceSet,hi,if_true,first_pair,not_true_eq_false,false_and,or_false]
+      · simp only [sliceSet,hi,ite_true,first_pair,not_true_eq_false,false_and,or_false]
       · have e (k) : i ≠ u k := fun eq => hi (eq ▸ pos k)
         simp [sliceSet,hi,e]
   have ctrl : PairControls f (u 0) (u 1) j := by
@@ -110,7 +108,7 @@ theorem large_nand_certificates {n} {f : Op n} (h : KLaws (Wins f)) (nand : Nand
     rw [←he] at good
     exact (hj (single j)).mp good rfl
   have ne (k) : u k ≠ j := fun e => negative (e ▸ pos k)
-  have diff (i k : Fin 7) : u i ≠ u k ↔ i ≠ k := not_congr (inj i k)
+  have diff (i k : Fin 6) : u i ≠ u k ↔ i ≠ k := not_congr (inj i k)
   have win (X : SetN n) (a : X (u 0)) (b : X (u 1)) (c : ¬X j) : W X := by
     let s := compl (single j)
     have ws := (hj s).mpr (fun no => no rfl)
@@ -123,7 +121,7 @@ theorem large_nand_certificates {n} {f : Op n} (h : KLaws (Wins f)) (nand : Nand
       rcases v with rfl|rfl <;> assumption
     · intro hi hx
       change ¬W (single i) at hi
-      simp only [sliceSet,hi,if_false]
+      simp only [sliceSet,hi,ite_false]
       exact fun (eq : i = j) => c (eq ▸ hx)
   have lose (X : SetN n) (a : ¬X (u 0)) (b : ¬X (u 1)) (p : ¬X (u 2)) (c : X j) : ¬W X := by
     let Y := fun i => ¬X i ∧ i ≠ u 2
@@ -133,24 +131,23 @@ theorem large_nand_certificates {n} {f : Op n} (h : KLaws (Wins f)) (nand : Nand
     have he : compl (union Y (single (u 2))) = X := set_ext fun i => by
       simp only [compl,union,Y,single]; grind
     rwa [he] at no
-  refine ⟨u 0,u 1,j,(diff 0 1).mpr (by decide),ctrl,?_,?_,?_⟩
+  refine ⟨u 0,u 1,j,(diff 0 1).mpr (by decide),ctrl,?_,[u 0,u 1,u 2,j],by simp,?_,?_⟩
   · intro k hk
     apply Classical.byContradiction
     intro hn
     have win := (ctrl (single k)).mpr (fun (eq : j = k) => hn eq.symm)
     exact (hk (single k)).mp win rfl
-  · let a : Tuple n := fun i => decide (i = j)
-    refine ⟨[u 0,u 1,u 2,j],a,by simp,⟨by simp [inj,ne],?_⟩⟩
+  · refine ⟨by simp [inj,ne],?_⟩
     intro x hx
-    have off (k : Fin 7) (hk : u k ∈ [u 0,u 1,u 2,j]) : ¬support x (u k) := by
-      simp [support,hx _ hk,a,ne]
-    have on : support x j := by simp [support,hx j (by simp),a]
+    have off (k : Fin 6) (hk : u k ∈ [u 0,u 1,u 2,j]) : ¬support x (u k) := by
+      simp [support,hx _ hk,ne]
+    have on : support x j := by simp [support,hx j (by simp)]
     have no := lose (support x) (off 0 (by simp)) (off 1 (by simp)) (off 2 (by simp)) on
     simpa [W,Wins] using no
   · let a : Tuple n := fun i => decide (i ≠ j)
-    refine ⟨[u 0,u 1,j],a,by simp,⟨by simp [inj,ne],?_⟩⟩
+    refine ⟨[u 0,u 1,j],a,by simp,by simp_all +decide,⟨by simp [inj,ne],?_⟩⟩
     intro x hx
-    have on (k : Fin 7) (hk : u k ∈ [u 0,u 1,j]) : support x (u k) := by
+    have on (k : Fin 6) (hk : u k ∈ [u 0,u 1,j]) : support x (u k) := by
       simp [support,hx _ hk,a,ne]
     have off : ¬support x j := by simp [support,hx j (by simp),a]
     simpa [W,Wins] using win (support x) (on 0 (by simp)) (on 1 (by simp)) off

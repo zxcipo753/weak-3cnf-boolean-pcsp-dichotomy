@@ -98,7 +98,7 @@ theorem small_masks_bound {n} {f : Op n} (h : KLaws (Wins f))
   let I := positives (Wins f)
   let u := fun j : Fin 6 => I[j.val]'(by dsimp [I]; omega)
   have pos (k) : Wins f (single (u k)) := (mem_positives _ _).mp (List.getElem_mem _)
-  have inj (i j) : u i = u j ↔ i = j := (List.getElem_inj (positives_nodup _)).trans Fin.ext_iff.symm
+  have inj (i j) : u i = u j ↔ i = j := (List.Nodup.getElem_inj (positives_nodup _)).trans Fin.ext_iff.symm
   let pair := fun a b : Fin 6 => union (single (u a)) (single (u b))
   have good (a b i) (hi : pair a b i) : Wins f (single i) := by
     rcases hi with (rfl : i = u a)|(rfl : i = u b) <;> exact pos _
@@ -118,12 +118,13 @@ theorem hasCert_weaken {n} {f : Op n} {v a b} (h : HasCert f v a) (le : a ≤ b)
 
 theorem five_masks_certificates {n} {f : Op n} (h : KLaws (Wins f)) {r}
     (mask : SmallMask r ∨ r = 106) (pres : Preserves f (cubeRel r) positiveOR) :
-    TwoCerts f 6 := by
+    SharedCerts f 5 := by
   rcases mask with small|rfl
-  · exact h.small_certificates (Nat.le_trans (small_masks_bound h small pres) (by decide))
-  · by_cases few : (positives (Wins f)).length ≤ 6
-    · exact h.small_certificates few
-    · obtain ⟨_,_,_,_,_,_,z,o⟩ := large_nand_certificates h (nand_law_of_mask106 pres) (by omega)
-      exact ⟨hasCert_weaken z (by decide),hasCert_weaken o (by decide)⟩
+  · exact h.small_shared_certificates (small_masks_bound h small pres)
+  · by_cases few : (positives (Wins f)).length ≤ 5
+    · exact h.small_shared_certificates few
+    · obtain ⟨_,_,_,_,_,_,M,hm,cz,B,b,_,sub,co⟩ :=
+        large_nand_certificates h (nand_law_of_mask106 pres) (by omega)
+      exact ⟨M,by omega,M,B,_,b,fun _ hi => hi,sub,cz,co⟩
 
 end Paper1Lean

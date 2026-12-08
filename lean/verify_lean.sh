@@ -10,18 +10,19 @@ import signal
 import subprocess
 import sys
 import time
+import tempfile
 from pathlib import Path
 
 root = Path.cwd()
 mode = sys.argv[1:] or ["--all"]
 if mode not in (["--all"], ["--build-only"], ["--replay-only"]):
     sys.exit("Usage: ./verify_lean.sh [--build-only | --replay-only]")
-expected = "leanprover/lean4:v4.33.1"
+expected = "leanprover/lean4:v4.35.0"
 if (root / "lean-toolchain").read_text().strip() != expected:
     sys.exit("Unexpected toolchain pin")
 sysroot = Path(subprocess.check_output(["lean", "--print-prefix"], text=True).strip())
 version = subprocess.check_output([sysroot / "bin/lean", "--version"], text=True)
-if "version 4.33.1," not in version:
+if "version 4.35.0," not in version:
     sys.exit(version)
 files = sorted(Path("Paper1Lean").glob("*.lean")) + [Path("MainSpec.lean"), Path("AxiomAudit.lean")]
 modules = {str(p.with_suffix("")).replace("/", "."): p for p in files}
@@ -56,32 +57,43 @@ if set(printed) != declarations or len(printed) != len(declarations):
 required = {"Paper1Lean.weak3cnf_combinatorial_dichotomy",
             "Paper1Lean.folded_weak3cnf_combinatorial_dichotomy",
             "Paper1Lean.Census.single_relation_ternary_census", "Paper1Lean.Census.four_atom_census",
-            "Paper1Lean.large_nand_certificates", "Paper1Lean.control_bit_sharpness"}
+            "Paper1Lean.large_nand_certificates", "Paper1Lean.control_bit_sharpness",
+            "Paper1Lean.negative_certificate", "Paper1Lean.fiveThree_sharpness"}
 if not required <= declarations:
     sys.exit("Missing specification theorem")
 
-def run(args, timeout=55, monitor=False, env=None):
+peak_kib = 0
+
+def run(args, timeout=55, env=None):
+    global peak_kib
     start = time.monotonic()
-    proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                            start_new_session=True, env=env)
-    try:
-        if monitor:
+    # Keep diagnostics off the pipe while observing Lake and its compiler child.
+    with tempfile.TemporaryFile(mode="w+") as log:
+        proc = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT,
+                                start_new_session=True, env=env)
+        try:
             while proc.poll() is None:
-                rss = subprocess.run(["ps", "-o", "rss=", "-p", str(proc.pid)], text=True,
-                                     capture_output=True).stdout.strip()
-                if rss and int(rss) > 1024*1024:
-                    raise RuntimeError(f"Replay exceeded 1024 MiB: {args[-1]}")
-                if time.monotonic() - start > timeout:
-                    raise TimeoutError(f"Replay timed out: {args[-1]}")
-                time.sleep(0.04)
-        out, _ = proc.communicate(timeout=timeout)
-    except BaseException:
-        if proc.poll() is None:
-            os.killpg(proc.pid, signal.SIGKILL)
-        proc.wait()
-        raise
+                listing = subprocess.check_output(["ps", "-axo", "pgid=,rss="], text=True)
+                rss = max((int(kib) for group, kib in (line.split() for line in listing.splitlines())
+                           if int(group) == proc.pid), default=0)
+                peak_kib = max(peak_kib, rss)
+                if rss >= 1024 * 1024:
+                    raise RuntimeError(f"RSS reached 1024 MiB: {args[-1]}")
+                if time.monotonic() - start >= timeout:
+                    raise TimeoutError(f"Command timed out: {args[-1]}")
+                try:
+                    proc.wait(timeout=0.08)
+                except subprocess.TimeoutExpired:
+                    pass
+        except BaseException:
+            if proc.poll() is None:
+                os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait()
+            raise
+        log.seek(0)
+        out = log.read()
     if proc.returncode or re.search(r'(^|\n)(warning|error):', out):
-        sys.exit(out)
+        sys.exit(out or f"Command failed: {args}")
     return out
 
 def inspect_audit(output):
@@ -122,10 +134,11 @@ if mode != ["--build-only"]:
     env["LEAN_PATH"] = str(root / ".lake/build/lib/lean")
     start = time.monotonic()
     for mod in order:
-        out = run([checker, "-v", mod], monitor=True, env=env)
+        out = run([checker, "-v", mod], env=env)
         if "replaying "+mod+"\n" not in out:
             sys.exit(f"Missing replay confirmation for {mod}")
     print(f"leanchecker replayed {len(order)} modules in {time.monotonic()-start:.3f} s.")
+print(f"Peak sampled process RSS: {peak_kib / 1024:.1f} MiB.")
 print(f"{len(files)} modules, {sum(len(p.read_text().splitlines()) for p in files)} Lean lines, "
       f"{total_named} named theorems ({len(declarations)} public).")
 PY

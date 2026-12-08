@@ -17,7 +17,7 @@ private theorem folded_small_mask {n} {f : Op n} (h : KLaws (Wins f)) (hf : Fold
   let I := positives (Wins f)
   let u := fun i : Fin 3 => I[i.val]'(by dsimp [I]; omega)
   have w (i) : Wins f (single (u i)) := (mem_positives _ _).mp (List.getElem_mem _)
-  have inj (i j) : u i = u j ↔ i = j := (List.getElem_inj (positives_nodup _)).trans Fin.ext_iff.symm
+  have inj (i j) : u i = u j ↔ i = j := (List.Nodup.getElem_inj (positives_nodup _)).trans Fin.ext_iff.symm
   have disj (i j : Fin 3) (ne : i ≠ j) : Separate (single (u i)) (single (u j)) :=
     fun _ h => ne ((inj _ _).mp (h.1.symm.trans h.2))
   have no (X) (win : Wins f X) : ¬Wins f (compl X) := fun wc => (folded_wins hf X).mp wc win

@@ -70,7 +70,7 @@ def main():
     env = serial_environment()
     start = time.monotonic()
     for script in ("block_tables", "semantic_images", "geometry", "census", "fixing",
-                   "signed", "templates"):
+                   "signed", "templates", "sharpness"):
         run_limited([sys.executable, "-B", script + ".py"], checks, env)
     if mode == "full":
         with tempfile.TemporaryDirectory() as tmp:
@@ -78,7 +78,7 @@ def main():
             if not compiler:
                 sys.exit("Full mode requires a C++17 compiler.")
             binary = str(Path(tmp) / "cube")
-            run_limited([compiler, "-std=c++17", "-O1", "-Wall", "-Wextra", "-pedantic",
+            run_limited([compiler, "-std=c++17", "-O1", "-Wall", "-Wextra", "-Werror", "-pedantic",
                          "independent.cpp", "-o", binary], checks, env)
             run_limited([binary], checks, env)
         for phase in ("--build-only", "--replay-only"):

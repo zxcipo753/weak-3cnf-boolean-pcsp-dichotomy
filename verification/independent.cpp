@@ -244,8 +244,8 @@ void unary_and_single() {
 }
 void large_positive_example() {
     // With the control on, m-1 data ones suffice. This permits two
-    // complementary winners and exercises the unfolded case with >=7 positives.
-    for (int m=7;m<=9;++m) {
+    // complementary winners and exercises the unfolded case with six or more positives.
+    for (int m=6;m<=9;++m) {
         const int data=(1<<m)-1, control=1<<m, full=data|control;
         auto win=[=](int x) {
             int support=x&data;
@@ -264,7 +264,7 @@ void large_positive_example() {
             if (!(x&7) && (x&control)) assert(!win(x));
         }
     }
-    std::cout << "Unfolded NAND examples with 7, 8, 9 positive coordinates checked.\n";
+    std::cout << "Unfolded NAND examples with 6 to 9 positive coordinates checked.\n";
 }
 int main() {
     prepare();

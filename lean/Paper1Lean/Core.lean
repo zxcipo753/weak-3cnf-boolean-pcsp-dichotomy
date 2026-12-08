@@ -51,6 +51,16 @@ def HasCert {n} (f : Op n) (v : Bool) (s : Nat) :=
 
 def TwoCerts {n} (f : Op n) (s : Nat) := HasCert f false s ∧ HasCert f true s
 
+/-- Both assignments are supported within the same set of marked coordinates. -/
+def SharedCerts {n} (f : Op n) (s : Nat) :=
+  ∃ M : List (Fin n), M.length ≤ s ∧ ∃ A B a b,
+    (∀ i ∈ A, i ∈ M) ∧ (∀ i ∈ B, i ∈ M) ∧ Certifies f A a false ∧ Certifies f B b true
+
+theorem SharedCerts.twoCerts {n} {f : Op n} {s} (h : SharedCerts f s) : TwoCerts f s := by
+  obtain ⟨_,hm,A,B,a,b,ha,hb,ca,cb⟩ := h
+  exact ⟨⟨A,a,Nat.le_trans (ca.1.length_le_of_subset (fun _ => ha _)) hm,ca⟩,
+         ⟨B,b,Nat.le_trans (cb.1.length_le_of_subset (fun _ => hb _)) hm,cb⟩⟩
+
 def InjOn {α β : Type} (π : α → β) (S : List α) :=
   ∀ i ∈ S, ∀ j ∈ S, π i = π j → i = j
 
@@ -99,7 +109,7 @@ private theorem minor_meets {n m} {f : Op n} {A B a b}
   change f (x ∘ π) = true at h1
   simp_all
 
-private theorem marks_suffice {P : (n : Nat) → Op n → Prop} {s}
+theorem marks_suffice {P : (n : Nat) → Op n → Prop} {s}
     (marks : ∀ n (f : Op n), P n f → ∃ M : List (Fin n), M.length ≤ s ∧
       ∃ A B a b, (∀ i ∈ A, i ∈ M) ∧ (∀ i ∈ B, i ∈ M) ∧
         Certifies f A a false ∧ Certifies f B b true) :

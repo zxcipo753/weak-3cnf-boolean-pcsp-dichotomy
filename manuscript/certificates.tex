@@ -1,7 +1,7 @@
 \section{Output certificates and the hardness implication}\label{sec:certs}
 
 \begin{lemma}\label{lem:cert}
-An operation in $K$ preserving any one of the five masks of Table~\ref{tab:masks} against $\OR_3$ has a certificate of size at most six for each output.
+An operation in $K$ preserving any one of the five masks of Table~\ref{tab:masks} against $\OR_3$ has a set of at most five coordinates carrying both a zero certificate and a one certificate.
 \end{lemma}
 \begin{proof}
 For masks 14, 134 and 152 suppose there were disjoint positive pairs $U,V\subseteq I$. Put $X=U^c$ and $Y=V^c$. Each loses, $X\cup Y=N$, and $X\cap Y$ loses as the complement of $U\cup V$. For mask 14 the columns $\varnothing,X,Y$ give only allowed rows. For 134 use $X\cap Y,X,Y$. For 152 use $X,Y,Y$. All outputs would be zero. Thus $|I|\le3$. For 232 the complements of three disjoint positive pairs would all lose, although every coordinate belongs to at least two of these complements. This yields a forbidden matrix of weight-two and weight-three rows, so $|I|\le5$. Fixing all of $I$ as above gives both certificates.
@@ -10,7 +10,7 @@ Mask 106 is the graph of NAND. Its preservation says that for every $X,Y\subsete
 \begin{equation}\label{eq:nand}
          f(X)\lor f(Y)\lor f\bigl(N\setminus(X\cap Y)\bigr)=1 .
 \end{equation}
-If $|I|\le6$ we are done. With more positive coordinates, fixing them all is too expensive. Instead we will find two whose joint effect, as the negative inputs vary, is controlled by a single negative coordinate.
+If $|I|\le5$, then $I$ carries both certificates. Suppose $|I|\ge6$. We look for a positive pair whose effect as the negative inputs vary is controlled by a single coordinate of $J$.
 
 For $Q\subseteq I$, $|Q|\ge2$, put $a_Q(S)=f(Q\cup S)$ for $S\subseteq J$. This is decreasing, with $a_Q(\varnothing)=1$. Apply~\eqref{eq:nand} to $Q\cup S$ and $Q\cup(J\setminus S)$. Their intersection is $Q$ and its complement loses. Hence
 \begin{equation}\label{eq:side}
@@ -18,36 +18,37 @@ For $Q\subseteq I$, $|Q|\ge2$, put $a_Q(S)=f(Q\cup S)$ for $S\subseteq J$. This 
 \end{equation}
 If $Q,Q'$ are disjoint, each has size at least two, and $I\setminus(Q\cup Q')$ is nonempty, the sets $Q\cup S$, $Q'\cup(J\setminus S)$ and the positive remainder partition $N$. The third set wins, so the first two cannot both win. Exchange $S$ and $J\setminus S$ for the reverse prohibition. By~\eqref{eq:side} each slice wins on at least one side, and these prohibitions force the same unique winning side in both slices. In particular their common slice is self-dual on $J$.
 
-Choose six distinct elements of $I$ and group them as follows.
-\begin{center}
-\begin{tabular}{cll}\toprule
-Group & Positive coordinates & Slice comparisons\\\midrule
-$A$ & $i_1,i_2$ & $A$ with $B$ and $C$\\
-$B$ & $i_3,i_4$ & same slice as $A$\\
-$C$ & $i_5,i_6$ & $C$ with $A\cup B$\\
-Remainder & $I\setminus(A\cup B\cup C)$ & nonempty in each comparison\\\bottomrule
-\end{tabular}
-\end{center}
-The four slices for $A,B,C,A\cup B$ are now one decreasing function $g$, with $g(S)=1-g(J\setminus S)$. If disjoint $S,T$ win for $g$, then $A\cup S$ and $B\cup T$ are disjoint winners for $f$. Their union wins, so equality with the $A\cup B$ slice gives $g(S\cup T)=1$. As $g(\varnothing)=1$ and $g(J)=0$, disjoint-union closure implies that some singleton $\{j\}$ loses. Its complement wins. Monotonicity on either side gives
+Partition $I=A\sqcup B\sqcup C$ with $|A|=|B|=2$, putting all remaining coordinates in $C$. Each part has size at least two, and each pair leaves the third part nonempty. The comparisons above identify $a_A,a_B,a_C$ with one decreasing function $g$ satisfying $g(S)=1-g(J\setminus S)$. Suppose disjoint $S,T\subseteq J$ win for $g$ but $S\cup T$ loses. Then $J\setminus(S\cup T)$ wins by self-duality. The three sets
+\[
+        A\cup S,\qquad B\cup T,\qquad C\cup\bigl(J\setminus(S\cup T)\bigr)
+\]
+partition $N$ into winners, contradicting~\eqref{eq:partition}. Thus the winning sets of $g$ are closed under disjoint union. As $g(\varnothing)=1$ and $g(J)=0$, disjoint-union closure implies that some singleton $\{j\}$ loses. Its complement wins. Monotonicity on either side gives
 \[
                      g(S)=1\quad\Longleftrightarrow\quad j\notin S .
 \]
 The losing singleton is unique, as evaluating at any singleton distinguishes the proposed controlling coordinates.
 
-Fixing $A$ to one and $j$ to zero forces one. The least favorable completion has support $A\cup(J\setminus\{j\})$, which wins. Take $p\in I\setminus A$. For any $Y$ containing $A\cup\{p\}$ and missing $j$, the sets $Y\setminus\{p\}$ and $\{p\}$ win. Their complementary remainder loses. Thus fixing $A\cup\{p\}$ to zero and $j$ to one forces zero. The resulting sizes in the large NAND case are three for one and four for zero.
+Fixing $A$ to one and $j$ to zero forces one. The least favorable completion has support $A\cup(J\setminus\{j\})$, which wins. Take $p\in I\setminus A$. For any $Y$ containing $A\cup\{p\}$ and missing $j$, the sets $Y\setminus\{p\}$ and $\{p\}$ win. Their complementary remainder loses. Thus fixing $A\cup\{p\}$ to zero and $j$ to one forces zero. The zero certificate uses $A\cup\{p,j\}$ and the one certificate uses its subset $A\cup\{j\}$.
 \end{proof}
 
 \begin{proof}[Proof of the hardness assertion in Theorem~\ref{thm:main}]
-Return first from simultaneous duality, then from diagonal normalization. These changes permute the two outputs and, for duality, complement the bits in a certificate. Lemma~\ref{lem:cert} therefore gives certificates on the original minion. For each $f$ choose opposite certificates of supports $S_0(f),S_1(f)$ and mark $C(f)=S_0(f)\cup S_1(f)$. The assignments must disagree on a shared coordinate, since otherwise they have a common completion. Hence $|C(f)|\le6+6-1=11$.
+Return first from simultaneous duality, then from diagonal normalization. Both changes preserve certificate supports. An output relabeling permutes the outputs, and duality also complements the prescribed input bits. For each original polymorphism $f$, choose opposite certificates on $S_0(f),S_1(f)$ as in Lemma~\ref{lem:cert}. Mark their union $C(f)$, which lies in the common support of size at most five.
 
 Let $\pi:[n]\to[m]$ be any minor map \emph{injective on $C(f)$}. The zero certificate pushes to a consistent zero certificate for $f_\pi$ on $\pi(S_0(f))$, since each completion pulls back to a completion for $f$. Its support meets $S_1(f_\pi)$, by incompatibility of the outputs. In particular $\pi(C(f))\cap C(f_\pi)\ne\varnothing$. Global injectivity or surjectivity is unnecessary. This adjacent-pair property implies the injective layered condition, since the required injectivity in a layer includes that layer's chosen marks. Banakh--Kozik's Theorem~3.1 and Appendix~B~\cite{bk} therefore give NP-hardness for decision PCSP. The argument applies to the entire minion at once, as required by the theorem. A strong assignment certifies a YES input in NP.
 \end{proof}
+
+\subsection{Why five coordinates are necessary}\label{sec:sharp-five}
+Take both pins and the three atoms $(41,1),(22,7),(232,0)$. The pins force the identity diagonal. On $(41,1)$, meet fails on $011,011,101$, majority and $L$ on $000,011,101$, and $H$ on $011,000,101$. Each output is $001$. The three unit rows of $(22,7)$ give $111$ under join and parity. In $(232,0)$, adding $011,101,110$ and subtracting $111,111$ gives zero in each coordinate, so $T_5$ fails. This places the template in the negative branch.
+
+Give five inputs weight $+1$ and three weight $-1$. For a support $X$ let $\sigma(X)$ be its total weight and put $f(X)=[\sigma(X)>0]$. The empty and full supports have weights zero and two, so $f$ preserves both pins. Disjoint nonpositive sets have nonpositive union, and three positive integer weights cannot sum to two. These are the two laws of $K$. For $(232,0)$ each strong row has at least two ones, so the complements of the three column supports are pairwise disjoint. If a column loses, its complement has weight at least two and hence contains at least two positive inputs. Three losing columns would require six distinct positive inputs. Thus $f$ preserves all three atoms.
+
+The maximum attainable weight is five. Fixing any four inputs decreases the maximum by at most four, leaving a winning completion. Fixing all five positive inputs to zero forces zero. Likewise the minimum weight is $-3$, and fixing three inputs raises it by at most three. Setting four positive inputs to one forces one. The minimum certificate sizes are therefore five for zero and four for one. The five positive inputs carry both certificates, and the zero certificate alone rules out a smaller common support. This proves optimality for uniform output certificates and for marks carrying opposite certificates. The minimum number of marks for an arbitrary injective choice remains a separate question.
 
 \subsection{The sharp folded bound}
 In a folded template the only possible positive tests are $M_3,P_3,T_5$. More locally, suppose a single idempotent folded polymorphism $f$ is under consideration in an orientation missing these three tests. Its minors are folded. A failed majority gives the three singleton rows after normalizing the forbidden tuple, since each of three nonzero rows has a one and each column has at most one. Thus every tripartition has a winning part. By folding this implies disjoint losing union closure and some singleton wins. We may enforce disequality on the orientation while retaining $f$.
 
 If the ternary alternating operation $T_3$ is absent, its permutations are absent too. Of the eight folded idempotent ternary tables there remain only the three projections, since the other five are majority, parity and the three permutations of $T_3$. Hence in any tripartition exactly one part wins. For disjoint $X,Y$, taking the third part to be $(X\cup Y)^c$ and using folding gives $f(X\cup Y)=f(X)+f(Y)$ over the integers. Exactly one singleton wins and $f$ projects onto it.
 
-If $T_3$ is present, the first three lines of Table~\ref{tab:masks} are impossible. For mask 232, three disjoint winners would give three losing complements whose columns contain only rows of weight at least two. There are at most two winning singletons. Setting them to zero forces zero by disjoint losing union closure. For mask 106, folding in~\eqref{eq:nand} gives closure of losing sets under intersection, hence closure of winning sets under union. Take a winning singleton $i$. Its complement $E$ loses. If $E$ contains no winning subset, $i=0$ forces zero. Otherwise the union of all winning subsets of $E$ wins and is a proper subset of $E$. A coordinate $j$ in the difference makes $i=0,j=1$ a zero certificate. A folded operation has the opposite certificate on the same support by complementing its assignment. Thus two marks suffice for injective choice when the entire minion is folded.
+If $T_3$ is present, the first three lines of Table~\ref{tab:masks} are impossible. For mask 232, three disjoint winners would give three losing complements whose columns contain only rows of weight at least two. There are at most two winning singletons. Setting them to zero forces zero by disjoint losing union closure. For mask 106, folding in~\eqref{eq:nand} gives closure of losing sets under intersection, hence closure of winning sets under union. Take a winning singleton $i$. Its complement $E$ loses. If $E$ contains no winning subset, $i=0$ forces zero. Otherwise the union of all winning subsets of $E$ wins and is a proper subset of $E$. A coordinate $j$ in the difference makes $i=0,j=1$ a zero certificate. A folded operation has the opposite certificate on the same support by complementing its assignment. Thus two marks suffice for injective choice in a folded minion.
 
 To attain the bound, take the two pairs from the introduction, with pins and disequality. Majority fails on the three singleton rows of exact-one. On the NAND graph $011\xor101\xor110=000$, and mask 106 excludes $T_5$. Let $f$ have a control input and at least two data inputs. At control zero output the OR of the data, and at control one output their AND. This operation is idempotent and folded. Its losers are closed under disjoint union because any loser without the control is empty. This gives preservation of exact-one against OR, since three disjoint losers cannot cover $N$. Its winners are closed under union because a winner with the control contains all data inputs. By folding this gives losing intersection closure and hence~\eqref{eq:nand}. Any single fixed coordinate leaves both outputs possible, whereas the control and one data input can force either output. This proves sharpness for the folded bound.

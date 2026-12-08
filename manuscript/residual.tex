@@ -1,6 +1,6 @@
 \section{From failed tests to five unsigned obstructions}\label{sec:residual}
 
-Fix an admissible diagonal and work in its idempotent orientation. Identify an input with its support in $N=[n]$, and call $S$ winning or losing according as $f(S)$ is one or zero. We will use the minion $K$ of idempotent operations satisfying two laws:
+Fix an admissible diagonal and work in its idempotent orientation. Identify an input with its support in $N=[n]$, and call $S$ winning or losing according as $f(S)$ is one or zero. To pass from finite test failures to operations of arbitrary arity, we will show that a single choice of duality puts the whole orientation in the minion $K$ defined by two laws on supports.
 \begin{align}
  &X,Y\text{ disjoint and losing}\ \Longrightarrow\ X\cup Y\text{ loses},\label{eq:loss}\\
  &\text{in every tripartition of }N\text{ at least one part loses}.\label{eq:partition}
@@ -11,7 +11,7 @@ Throughout, partitions may have empty parts. The two laws are preservation of th
 If $A_3,O_3,M_3,P_3,L,H$ all fail, then either all the idempotent polymorphisms belong to $K$, or their duals all belong to $K$.
 \end{lemma}
 \begin{proof}
-For each of the first four failures choose a witnessing clause and an inclusion-minimal set of rows. At most three rows are needed because the operations are ternary. Sort the pair $(r,b)$ lexicographically over the six permutations of relation positions. The resulting lists are given below. To generate a list, take each set of at most three rows and evaluate the operation on every triple with repetition. Retain the outputs absent from the input set and from the outputs of all proper subsets. This also verifies minimality.
+For each of the first four failures choose a witnessing clause and an inclusion-minimal set of rows. At most three rows are needed because the operations are ternary. Sort the pair $(r,b)$ lexicographically over the six permutations of relation positions. The resulting lists are given below. To generate a list, take each set of at most three rows and evaluate the operation on every triple with repetition. Retain the outputs absent from the input set and from the outputs of all proper subsets. This also verifies minimality. We seek one choice of $K$ or its dual for the entire orientation. Each defining atom has only three strong rows, so grouping equal rows compresses any higher-arity violation to a ternary minor (unused inputs may be added). Relation masks address $abc$ by $4a+2b+c$, most significant bit first: $14=(00001110)_2$ selects $001,010,011$. Operation tables use the opposite order, with address $x_1+2x_2+4x_3$.
 
 \begin{center}\small
 \begin{tabular}{cl}\toprule
@@ -37,7 +37,7 @@ $\mathtt{EA,EC,F8,A8,C8,E0}$. The two defining atoms of $K$ in the same encoding
 \]
 Containment and dual containment now use only two intersections of bit sets. The supplement evaluates these inclusions in the kernel.
 
-If a higher-arity operation violates a defining atom of $K$, group equal rows of its witnessing matrix. Since that atom has only three rows, the resulting ternary minor still violates it. Apply the same reasoning to the duals in the second case. Thus the choice of side holds for the entire orientation, including all refinements of the four witness atoms.
+Duality commutes with minors, so the row-grouping argument applies on the chosen side. The inclusion therefore holds for the entire orientation, including all refinements of the four witness atoms.
 \end{proof}
 
 After simultaneous duality if needed we may work inside $K$. Complementary sets cannot both lose by~\eqref{eq:loss}, since $N$ wins. Equivalently $f^d\le f$ pointwise. Disjoint winning sets have losing complementary remainder by~\eqref{eq:partition}, so their union wins. Set
@@ -56,7 +56,7 @@ For example $b=101$ gives $f^d(u_1)\lor f(u_2)\lor f^d(u_3)$. Each complemented 
 
 \paragraph{The two-block comparison.}
 A table for blocks of sizes $(k,k+1)$ depends only on their two Hamming weights $a,b$. Index its cells by $a+(k+1)b$. Idempotence fixes the first and last of the $(k+1)(k+2)$ cells. For an atom, enumerate two multisets of strong rows of the respective block sizes. Each of the three pairs of column sums specifies a table cell. Exclude exactly the assignments giving the forbidden triple on those cells. Intersect these restrictions for the two defining atoms of $K$, then add one mask at a time.
-\begin{table}[htbp]\centering
+\begin{table}[H]\centering
 \begin{tabular}{crrrrrr}\toprule
 Blocks & $K$ & $+14$ & $+134$ & $+152$ & $+106$ & $+232$\\\midrule
 $(1,2)$ & 3 & 2 & 2 & 2 & 3 & 3\\
@@ -65,4 +65,11 @@ $(3,4)$ & 3 & 0 & 0 & 0 & 0 & 0\\\bottomrule
 \end{tabular}
 \caption{Idempotent block tables before and after imposing each unsigned obstruction.}\label{tab:blocks}
 \end{table}
-At $(3,4)$ the $2^{18}$ possible endpoint-fixed tables reduce in $K$ to $\mathtt{88CEE},\mathtt{8CCEE},\mathtt{F7310}$. Each mask excludes all three. The calculation is reproduced by \name{block_tables.py}. Both global changes of labels preserve block symmetry and unateness. This proves the exclusion for the whole original minion, including when both diagonals occur. Conversely a positive template has these blocks by Section~\ref{sec:positive}, or by a constant operation. This proves the comparison with BGKR. The next section gives a published-source hardness proof and bounds on the assignments that actually force zero and one.
+
+\begin{corollary}\label{cor:block}
+A fixed Boolean template of weak width three lies in the positive branch of Theorem~\ref{thm:main} if and only if it has a seven-input polymorphism symmetric within blocks of sizes $(3,4)$.
+\end{corollary}
+\begin{proof}
+A constant operation has the required symmetry, and every common positive test supplies these blocks by Section~\ref{sec:positive}. In a negative orientation, the only three endpoint-fixed $(3,4)$ tables surviving in $K$ are $\mathtt{88CEE},\mathtt{8CCEE},\mathtt{F7310}$. Each fails every one of the five obstructions in Table~\ref{tab:blocks}. Both simultaneous duality and weak-domain relabeling preserve block symmetry, so this excludes such a polymorphism on either diagonal.
+\end{proof}
+The smaller block sizes $(2,3)$ do not characterize the positive branch. The pinned template $K+(232,0)$ of Section~\ref{sec:sharp-five} is hard and still has three idempotent $(2,3)$ tables, as the $+232$ column shows.

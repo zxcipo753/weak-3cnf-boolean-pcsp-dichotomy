@@ -137,4 +137,70 @@ theorem control_bit_sharpness {d} (hd : 2 ≤ d) :
    control_preserves (Or.inr rfl),control_all_essential hd,control_no_singleton hd,
    control_two_certificate hd⟩
 
+/-- Five positive unit weights followed by three negative unit weights. -/
+def fiveThreeOp (x : Tuple 8) : Bool :=
+  decide ((x 5).toNat + (x 6).toNat + (x 7).toNat <
+    (x 0).toNat + (x 1).toNat + (x 2).toNat + (x 3).toNat + (x 4).toNat)
+
+private theorem check_eight {P : Tuple 8 → Prop}
+    (h : ∀ m : Fin 256, P (fun i => m.val.testBit i.val)) (x : Tuple 8) : P x := by
+  let m : Fin 256 := Fin.ofNat 256 (maskOf x)
+  have e : (fun i : Fin 8 => m.val.testBit i.val) = x := by
+    funext i
+    change ((maskOf x) % 2^8).testBit i.val = x i
+    rw [Nat.testBit_mod_two_pow]
+    simp [i.isLt,maskOf_spec]
+  exact e ▸ h m
+
+/-- The maximizer for a zero certificate, the minimizer for a one certificate. -/
+private def oppositeExtreme (v : Bool) : Tuple 8 := fun i => decide (i.val < 5) ^^ v
+
+private theorem fiveThree_lower (v : Bool) {S a} (h : Certifies fiveThreeOp S a v) :
+    (if v then 4 else 5) ≤ S.length := by
+  let x : Tuple 8 := fun i => if i ∈ S then a i else oppositeExtreme v i
+  let diff := (List.finRange 8).filter (fun i => x i != oppositeExtreme v i)
+  have sub : diff ⊆ S := by
+    intro i hi
+    apply Classical.byContradiction
+    intro outside
+    have ne := (List.mem_filter.mp hi).2
+    simp [x,outside] at ne
+  have nd : diff.Nodup := (List.nodup_finRange 8).filter _
+  have size := nd.length_le_of_subset sub
+  have dist (y : Tuple 8) : fiveThreeOp y = v →
+      (if v then 4 else 5) ≤ ((List.finRange 8).filter (fun i => y i != oppositeExtreme v i)).length := by
+    apply check_eight (P := fun z => fiveThreeOp z = v →
+      (if v then 4 else 5) ≤ ((List.finRange 8).filter (fun i => z i != oppositeExtreme v i)).length) _ y
+    cases v <;> decide +kernel
+  exact Nat.le_trans (dist x (h.2 x (fun i hi => by simp [x,hi]))) size
+
+theorem fiveThree_no_zero_four : ¬HasCert fiveThreeOp false 4 := by
+  rintro ⟨S,a,small,h⟩
+  have := fiveThree_lower false h
+  simp at this
+  omega
+
+theorem fiveThree_no_one_three : ¬HasCert fiveThreeOp true 3 := by
+  rintro ⟨S,a,small,h⟩
+  have := fiveThree_lower true h
+  simp at this
+  omega
+
+theorem fiveThree_zero_five : HasCert fiveThreeOp false 5 := by
+  let S : List (Fin 8) := [0,1,2,3,4]
+  refine ⟨S,fun _ => false,by decide,by decide,?_⟩
+  exact check_eight (P := fun x => (∀ i ∈ S, x i = false) → fiveThreeOp x = false) (by decide +kernel)
+
+theorem fiveThree_one_four : HasCert fiveThreeOp true 4 := by
+  let S : List (Fin 8) := [0,1,2,3]
+  refine ⟨S,fun _ => true,by decide,by decide,?_⟩
+  exact check_eight (P := fun x => (∀ i ∈ S, x i = true) → fiveThreeOp x = true) (by decide +kernel)
+
+theorem fiveThree_shared_lower (M : List (Fin 8))
+    (zero : ∃ A a, (∀ i ∈ A, i ∈ M) ∧ Certifies fiveThreeOp A a false)
+    (_one : ∃ B b, (∀ i ∈ B, i ∈ M) ∧ Certifies fiveThreeOp B b true) :
+    5 ≤ M.length := by
+  obtain ⟨A,a,sub,h⟩ := zero
+  exact Nat.le_trans (fiveThree_lower false h) (h.1.length_le_of_subset (fun _ => sub _))
+
 end Paper1Lean

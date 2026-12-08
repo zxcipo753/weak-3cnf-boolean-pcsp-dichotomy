@@ -1,5 +1,5 @@
 name = "weak3cnf"
-version = "1.0.0"
+version = "1.1.0"
 defaultTargets = ["Audit"]
 moreLeanArgs = ["-j", "1", "-M", "1024", "-DElab.async=false"]
 
